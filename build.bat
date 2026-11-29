@@ -15,7 +15,7 @@ for /f "tokens=1-3 delims=." %%a in ("!VER_CORE!") do (
 )
 for /f "delims=" %%I in ('powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm'"') do set BUILD_STAMP=%%I
 
-:: MSYS2 Build Script for hgfloater
+:: MSYS2 Build Script for rubrabox
 :: Requirements: MSYS2 with mingw-w64-x86_64-gcc installed
 :: Sources live in src\; Makefile offers the same builds non-interactively.
 
@@ -36,7 +36,7 @@ if defined choice (
 
 :menu
 echo ========================================
-echo hgfloater (HellGates Series) MSYS2 Build
+echo RubraBox MSYS2 Build
 echo ========================================
 echo 1. Debug Build   (Warnings, Symbols, No Opt)
 echo 2. Release Build (Warnings, Optimized, Stripped)
@@ -64,27 +64,27 @@ if "%choice%"=="1" (
 )
 
 echo.
-echo Closing existing hgfloater instance if running...
-taskkill /f /im hgfloater.exe >nul 2>&1
+echo Closing existing rubrabox instance if running...
+taskkill /f /im rubrabox.exe >nul 2>&1
 
-echo Building hgfloater [%MODE%] [Version !VERSION_STRING!] using GCC...
+echo Building rubrabox [%MODE%] [Version !VERSION_STRING!] using GCC...
 
-:: Generate hg_about_text.h from src\help.md (scripts\gen_about.py mirrors this for non-Windows hosts)
+:: Generate rbx_about_text.h from src\help.md (scripts\gen_about.py mirrors this for non-Windows hosts)
 echo Generating About text from src\help.md...
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gen_about.ps1
 
 :: Using standard MinGW-w64 GCC command
-windres src\hgfloater.rc -O coff -o hgfloater_res.o -DHG_RC_VER_MAJOR=!VER_MAJOR! -DHG_RC_VER_MINOR=!VER_MINOR! -DHG_RC_VER_PATCH=!VER_PATCH! -DHG_RC_VER_MINOR_STR=!VER_MINOR! -DHG_RC_VER_PATCH_STR=!VER_PATCH!
-gcc src\hgfloater.c src\hg_globals.c src\hg_utils.c src\hg_audio.c src\hg_display.c src\hg_wmi.c src\hg_hpkeys.c src\hg_recbak.c src\hg_recdev.c src\hg_glyph.c src\hg_shell.c src\hg_sysinfo.c src\hg_config.c src\hg_calc.c src\hg_timefmt.c src\hg_clock.c src\hg_command.c src\hg_values.c src\hg_options.c src\hg_keys.c src\hg_tabs.c src\hg_caphook.c src\widgets\hg_floater.c src\widgets\hg_taskbox.c src\widgets\hg_toolbar.c src\widgets\hg_taskbox_menus.c src\widgets\hg_window_list.c src\widgets\hg_monitor.c src\widgets\hg_commandbox.c src\widgets\hg_note.c src\widgets\hg_clip.c src\widgets\hg_settings.c src\widgets\hg_tabbox.c src\widgets\hg_avbox.c src\widgets\hg_hilite.c src\widgets\hg_about.c hgfloater_res.o -o hgfloater.exe %FLAGS% -Wno-overlength-strings -DHG_VERSION_W=L\"!VERSION_STRING!\" "-DHG_BUILD_STAMP_W=L\"!BUILD_STAMP!\"" -lgdi32 -luser32 -lcomctl32 -ldwmapi -ladvapi32 -mwindows -municode -lshell32 -lole32 -loleaut32 -luuid -lpsapi -lpdh -lpathcch -lshlwapi -static -lshcore -lpropsys -limm32 -lcomdlg32 -lsetupapi -lcfgmgr32
+windres src\rubrabox.rc -O coff -o rubrabox_res.o -DRBX_RC_VER_MAJOR=!VER_MAJOR! -DRBX_RC_VER_MINOR=!VER_MINOR! -DRBX_RC_VER_PATCH=!VER_PATCH! -DRBX_RC_VER_MINOR_STR=!VER_MINOR! -DRBX_RC_VER_PATCH_STR=!VER_PATCH!
+gcc src\rubrabox.c src\rbx_globals.c src\rbx_utils.c src\rbx_audio.c src\rbx_display.c src\rbx_wmi.c src\rbx_hpkeys.c src\rbx_recbak.c src\rbx_recdev.c src\rbx_glyph.c src\rbx_shell.c src\rbx_sysinfo.c src\rbx_config.c src\rbx_calc.c src\rbx_timefmt.c src\rbx_clock.c src\rbx_command.c src\rbx_values.c src\rbx_options.c src\rbx_keys.c src\rbx_tabs.c src\rbx_caphook.c src\widgets\rbx_floater.c src\widgets\rbx_taskbox.c src\widgets\rbx_toolbar.c src\widgets\rbx_taskbox_menus.c src\widgets\rbx_window_list.c src\widgets\rbx_monitor.c src\widgets\rbx_commandbox.c src\widgets\rbx_note.c src\widgets\rbx_clip.c src\widgets\rbx_settings.c src\widgets\rbx_tabbox.c src\widgets\rbx_avbox.c src\widgets\rbx_hilite.c src\widgets\rbx_about.c rubrabox_res.o -o rubrabox.exe %FLAGS% -Wno-overlength-strings -DRBX_VERSION_W=L\"!VERSION_STRING!\" "-DRBX_BUILD_STAMP_W=L\"!BUILD_STAMP!\"" -lgdi32 -luser32 -lcomctl32 -ldwmapi -ladvapi32 -mwindows -municode -lshell32 -lole32 -loleaut32 -luuid -lpsapi -lpdh -lpathcch -lshlwapi -static -lshcore -lpropsys -limm32 -lcomdlg32 -lsetupapi -lcfgmgr32
 set BUILD_RESULT=%errorlevel%
-if exist hgfloater_res.o del hgfloater_res.o
+if exist rubrabox_res.o del rubrabox_res.o
 
 if %BUILD_RESULT% equ 0 (
     echo.
-    echo [Success] hgfloater.exe [%MODE%] has been created!
+    echo [Success] rubrabox.exe [%MODE%] has been created!
     if not defined NONINTERACTIVE (
-        echo Starting hgfloater...
-        start hgfloater.exe
+        echo Starting rubrabox...
+        start rubrabox.exe
     )
 ) else (
     echo.

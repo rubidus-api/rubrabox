@@ -1,0 +1,53 @@
+#include <winver.h>
+
+/* Version components arrive from the build script as plain tokens (no quoted
+ * strings cross the shell boundary); the display string is assembled here by
+ * stringization. *_STR variants keep their leading zeros, the numeric ones
+ * must not have any (a leading zero would parse as octal in FILEVERSION).
+ * The fallback matches the last released version so a bare windres invocation
+ * still produces a valid resource. */
+#ifndef RBX_RC_VER_MAJOR
+#define RBX_RC_VER_MAJOR 1
+#define RBX_RC_VER_MINOR 0
+#define RBX_RC_VER_PATCH 0
+#endif
+#ifndef RBX_RC_VER_MINOR_STR
+#define RBX_RC_VER_MINOR_STR 0
+#define RBX_RC_VER_PATCH_STR 0
+#endif
+
+#define RBX_RC_STR_HELPER(x) #x
+#define RBX_RC_STR(x) RBX_RC_STR_HELPER(x)
+#define RBX_RC_VERSION_STR                                                                                              \
+    "v" RBX_RC_STR(RBX_RC_VER_MAJOR) "." RBX_RC_STR(RBX_RC_VER_MINOR_STR) "." RBX_RC_STR(RBX_RC_VER_PATCH_STR)
+
+1 ICON "rubrabox.ico"
+1 24 "rubrabox.manifest"
+
+1 VERSIONINFO
+FILEVERSION RBX_RC_VER_MAJOR, RBX_RC_VER_MINOR, RBX_RC_VER_PATCH, 0
+PRODUCTVERSION RBX_RC_VER_MAJOR, RBX_RC_VER_MINOR, RBX_RC_VER_PATCH, 0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "ProductName", "RubraBox"
+            VALUE "FileDescription", "RubraBox floating widget and task switcher"
+            VALUE "FileVersion", RBX_RC_VERSION_STR
+            VALUE "ProductVersion", RBX_RC_VERSION_STR
+            VALUE "OriginalFilename", "rubrabox.exe"
+            VALUE "CompanyName", "rubidus-api"
+            VALUE "LegalCopyright", "MIT License"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

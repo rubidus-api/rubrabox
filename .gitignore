@@ -35,9 +35,9 @@ HERMES_WORKFLOW.md
 CHANGELOGS.md
 *.local.md
 refactoring_plan-20260530.md
-hgfloater_private/
+rubrabox_private/
 # the old name, kept so a stale checkout cannot publish it
-hgfloater_internal/
+rubrabox_internal/
 secrets/
 
 # credentials — never track (defense in depth)

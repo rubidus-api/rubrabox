@@ -2,7 +2,7 @@
 # Point the first page at the newest release, and say what it weighs.
 #
 # Usage:
-#   sh scripts/update-readme-download.sh [exe]   the release being cut (default dist/hgfloater.exe)
+#   sh scripts/update-readme-download.sh [exe]   the release being cut (default dist/rubrabox.exe)
 #   sh scripts/update-readme-download.sh --latest   whatever GitHub currently serves as latest
 #
 # Four things at the top of both READMEs are claims about the download: the
@@ -34,7 +34,7 @@ command -v python3 >/dev/null 2>&1 || {
 if [ "$1" = "--latest" ]; then
     python3 scripts/readme_download.py --latest
 else
-    EXE=${1:-dist/hgfloater.exe}
+    EXE=${1:-dist/rubrabox.exe}
     [ -f "$EXE" ] || { echo "update-readme-download: no $EXE - build it first" >&2; exit 1; }
     python3 scripts/readme_download.py "$EXE"
 fi

@@ -3,8 +3,21 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+Releases before v1.0.0 carried the name HGFloater (`hgfloater.exe`); their notes below are left as written.
 
 ## [Unreleased]
+
+## [v1.0.0] - 2026-11-29
+
+The first release as RubraBox. It does what HGFloater v0.18.4 did.
+
+### Changed
+- **HGFloater is now RubraBox**: the program is `rubrabox.exe`, and its windows, help, manual and
+  homepage carry the new name. The version starts again at v1.0.0.
+- **A new icon**: a box in white lines on a dark red square, in the style of Rubraview's.
+- **Settings, shortcuts and notes are in a new folder**, `%USERPROFILE%\.rubrabox\`. HGFloater's folder
+  is neither read nor changed. To bring your things along, quit both programs and copy what is in
+  `%USERPROFILE%\.HellGates\hgfloater\` into it.
 
 ## [v0.18.4] - 2026-11-29
 

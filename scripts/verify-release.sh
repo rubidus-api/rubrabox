@@ -3,7 +3,7 @@
 #
 # Usage: sh scripts/verify-release.sh [dist-dir]
 #
-# The release artifact is dist/hgfloater.exe - the build output itself, plain,
+# The release artifact is dist/rubrabox.exe - the build output itself, plain,
 # not wrapped in anything. That is what a reader downloads and runs, so that is
 # what this checks: present, non-empty, and carrying the version on the label.
 #
@@ -20,8 +20,8 @@ cd "$root"
 
 DIST=${1:-dist}
 VERSION=$(cat VER.txt | tr -d '\r\n')
-EXE="$DIST/hgfloater.exe"
-ZIP="$DIST/hgfloater-$VERSION.zip"
+EXE="$DIST/rubrabox.exe"
+ZIP="$DIST/rubrabox-$VERSION.zip"
 
 fail() {
     echo "verify-release: $1" >&2
@@ -32,7 +32,7 @@ fail() {
 [ -s "$EXE" ] || fail "$EXE is empty"
 
 # The version in the file has to be the version on the label; a binary left over
-# from the previous release is the failure this catches. HG_VERSION_W is a wide
+# from the previous release is the failure this catches. RBX_VERSION_W is a wide
 # string, so the bytes to look for are UTF-16.
 if command -v python3 >/dev/null 2>&1; then
     python3 -c 'import sys

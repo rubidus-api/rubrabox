@@ -21,8 +21,8 @@ import sys
 import time
 import urllib.request
 
-REPO = "rubidus-api/hgfloater"
-DOWNLOAD_URL = "https://github.com/%s/releases/latest/download/hgfloater.exe" % REPO
+REPO = "rubidus-api/rubrabox"
+DOWNLOAD_URL = "https://github.com/%s/releases/latest/download/rubrabox.exe" % REPO
 RELEASES_URL = "https://github.com/%s/releases" % REPO
 
 
@@ -53,9 +53,9 @@ def from_latest_release():
     with urllib.request.urlopen(req, timeout=30) as response:
         release = json.loads(response.read())
 
-    asset = next((a for a in release.get("assets", []) if a.get("name") == "hgfloater.exe"), None)
+    asset = next((a for a in release.get("assets", []) if a.get("name") == "rubrabox.exe"), None)
     if not asset:
-        sys.exit("readme_download: the latest release (%s) has no hgfloater.exe" % release.get("tag_name"))
+        sys.exit("readme_download: the latest release (%s) has no rubrabox.exe" % release.get("tag_name"))
 
     # published_at is UTC ISO 8601; the date is all the top of the page claims.
     stamp = release.get("published_at", "")[:10]
@@ -73,27 +73,27 @@ def rules(version, stamp, kb):
     number = version.lstrip("v")
 
     def top_line(m):
-        line = re.sub(r"(\*\*HGFloater )v[\d.]+(\*\*)", r"\g<1>%s\g<2>" % version, m.group(0))
+        line = re.sub(r"(\*\*RubraBox )v[\d.]+(\*\*)", r"\g<1>%s\g<2>" % version, m.group(0))
         line = re.sub(r"/releases/download/v[\d.]+/", "/releases/download/%s/" % version, line)
-        return re.sub(r"(hgfloater-manual-)[\d.]+(-)", r"\g<1>%s\g<2>" % number, line)
+        return re.sub(r"(rubrabox-manual-)[\d.]+(-)", r"\g<1>%s\g<2>" % number, line)
 
     top = [
-        (re.compile(r"\A[^\n]*\*\*HGFloater v[\d.]+\*\*[^\n]*/releases/download/v[\d.]+/hgfloater\.exe\)[^\n]*"), top_line),
+        (re.compile(r"\A[^\n]*\*\*RubraBox v[\d.]+\*\*[^\n]*/releases/download/v[\d.]+/rubrabox\.exe\)[^\n]*"), top_line),
     ]
     return {
         "README.md": top + [
             (re.compile(r"^\*\*v[\d.]+\*\* — built .*$", re.M),
              "**%s** — built %s" % (version, stamp)),
-            (re.compile(r"^\*\*\[Download hgfloater\.exe.*$", re.M),
-             "**[Download hgfloater.exe — %s, %d KB](%s)** · [All releases](%s)"
+            (re.compile(r"^\*\*\[Download rubrabox\.exe.*$", re.M),
+             "**[Download rubrabox.exe — %s, %d KB](%s)** · [All releases](%s)"
              % (version, kb, DOWNLOAD_URL, RELEASES_URL)),
             (re.compile(r"(executable of about )\d+( KB)"), r"\g<1>%d\g<2>" % kb),
         ],
         "README.ko.md": top + [
             (re.compile(r"^\*\*v[\d.]+\*\* — 빌드 .*$", re.M),
              "**%s** — 빌드 %s" % (version, stamp)),
-            (re.compile(r"^\*\*\[hgfloater\.exe 내려받기.*$", re.M),
-             "**[hgfloater.exe 내려받기 — %s, %d KB](%s)** · [모든 릴리스](%s)"
+            (re.compile(r"^\*\*\[rubrabox\.exe 내려받기.*$", re.M),
+             "**[rubrabox.exe 내려받기 — %s, %d KB](%s)** · [모든 릴리스](%s)"
              % (version, kb, DOWNLOAD_URL, RELEASES_URL)),
             (re.compile(r"(약 )\d+( KB짜리 실행 파일)"), r"\g<1>%d\g<2>" % kb),
         ],

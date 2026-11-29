@@ -1,21 +1,21 @@
-[한국어](README.ko.md) | **English** — **HGFloater v0.18.4** — [Pages](https://rubidus-api.github.io/hgfloater/) — [EXE(x64)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater.exe) · [PDF(en)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater-manual-0.18.4-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater-manual-0.18.4-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater-manual-0.18.4-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater-manual-0.18.4-ko-html.zip)
+[한국어](README.ko.md) | **English** — **RubraBox v1.0.0** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-ko-html.zip)
 
-# HGFloater
+# RubraBox
 
 A floating clock that opens into a task switcher, launcher and control panel
-for **Windows 11**: one portable executable of about 700 KB, written in pure C
+for **Windows 11**: one portable executable of about 750 KB, written in pure C
 against the Win32 API, with no installer and no runtime.
 
-**v0.18.4** — built 2026-11-29
+**v1.0.0** — built 2026-11-29
 
-[Homepage](https://rubidus-api.github.io/hgfloater/) · [User manual](https://rubidus-api.github.io/hgfloater/en/) · [사용 설명서](https://rubidus-api.github.io/hgfloater/ko/)
+[Homepage](https://rubidus-api.github.io/rubrabox/) · [User manual](https://rubidus-api.github.io/rubrabox/en/) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/)
 
-<img src="https://rubidus-api.github.io/hgfloater/screenshots/taskbox.png" alt="The taskbox: running windows and shortcuts as icons, the ten buttons ending in the bottom-right corner, and the status line across the top" width="480">
+<img src="https://rubidus-api.github.io/rubrabox/screenshots/taskbox.png" alt="The taskbox: running windows and shortcuts as icons, the ten buttons ending in the bottom-right corner, and the status line across the top" width="480">
 
-## Why HGFloater
+## Why RubraBox
 
 The stock taskbar puts windows, programs, volume, brightness and settings in
-different places, each a few clicks deep. HGFloater keeps them in one small box
+different places, each a few clicks deep. RubraBox keeps them in one small box
 that floats wherever you park it, on any monitor or on the taskbar itself:
 
 - **One window per icon, one key per icon.** Every open window, every shortcut
@@ -28,15 +28,15 @@ that floats wherever you park it, on any monitor or on the taskbar itself:
 
 ## Download and install
 
-**[Download hgfloater.exe — v0.18.4, 700 KB](https://github.com/rubidus-api/hgfloater/releases/latest/download/hgfloater.exe)** · [All releases](https://github.com/rubidus-api/hgfloater/releases)
+**[Download rubrabox.exe — v1.0.0, 750 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [All releases](https://github.com/rubidus-api/rubrabox/releases)
 
-Windows 11 or later, 64-bit. There is no installer: put `hgfloater.exe`
+Windows 11 or later, 64-bit. There is no installer: put `rubrabox.exe`
 anywhere and run it. The file is unsigned, so each release lists its SHA-256;
-check it in PowerShell with `Get-FileHash .\hgfloater.exe -Algorithm SHA256`.
+check it in PowerShell with `Get-FileHash .\rubrabox.exe -Algorithm SHA256`.
 
 ## Quick start
 
-1. Run `hgfloater.exe`. The floater, a small box with the clock, appears on the
+1. Run `rubrabox.exe`. The floater, a small box with the clock, appears on the
    monitor under the pointer.
 2. Click it, or press `Win + Alt + Space` from anywhere: the taskbox opens with
    your windows and the buttons.
@@ -62,7 +62,7 @@ check it in PowerShell with `Get-FileHash .\hgfloater.exe -Algorithm SHA256`.
   temperature, GPU, memory and battery bars.
 
 Every feature, key and setting is described in the
-[user manual](https://rubidus-api.github.io/hgfloater/en/).
+[user manual](https://rubidus-api.github.io/rubrabox/en/).
 
 ## What it does not do
 
@@ -82,9 +82,9 @@ monitors.
 
 ## Documentation
 
-- [Homepage](https://rubidus-api.github.io/hgfloater/), with screenshots.
-- User manual: [web (English)](https://rubidus-api.github.io/hgfloater/en/) ·
-  [web (Korean)](https://rubidus-api.github.io/hgfloater/ko/); PDF and offline
+- [Homepage](https://rubidus-api.github.io/rubrabox/), with screenshots.
+- User manual: [web (English)](https://rubidus-api.github.io/rubrabox/en/) ·
+  [web (Korean)](https://rubidus-api.github.io/rubrabox/ko/); PDF and offline
   HTML editions are attached to each release.
 - [CHANGELOG.md](CHANGELOG.md) for every release.
 
@@ -97,10 +97,10 @@ make CROSS=x86_64-w64-mingw32- OUT=build release    # from Linux or macOS
 build.bat release                                    # on Windows with MSYS2
 ```
 
-The [manual](https://rubidus-api.github.io/hgfloater/en/reference-build.html)
+The [manual](https://rubidus-api.github.io/rubrabox/en/reference-build.html)
 has the toolchain setup and the release recipe.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). HGFloater is part of the HellGates series of
-small Windows utilities by rubidus-api, developed with AI assistance.
+MIT, see [LICENSE](LICENSE). RubraBox was called HGFloater up to v0.18.4.
+It is made by rubidus-api with AI assistance.

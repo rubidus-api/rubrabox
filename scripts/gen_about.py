@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate hg_about_text.h from src/help.md (mirror of scripts/gen_about.ps1).
+"""Generate rbx_about_text.h from src/help.md (mirror of scripts/gen_about.ps1).
 
 Usage: python3 scripts/gen_about.py [repo-root]
 Intended for hosts without PowerShell; the output is byte-compatible with the
@@ -28,9 +28,9 @@ root = sys.argv[1] if len(sys.argv) > 1 else "."
 try:
     readme = open(root + "/src/help.md", encoding="utf-8").read()
 except OSError:
-    content = ('#ifndef HG_ABOUT_TEXT_H\r\n#define HG_ABOUT_TEXT_H\r\n'
-               '#define HG_ABOUT_HELP_W L"(src/help.md not found)"\r\n#endif')
-    open(root + "/src/hg_about_text.h", "w", encoding="utf-8", newline="").write(content)
+    content = ('#ifndef RBX_ABOUT_TEXT_H\r\n#define RBX_ABOUT_TEXT_H\r\n'
+               '#define RBX_ABOUT_HELP_W L"(src/help.md not found)"\r\n#endif')
+    open(root + "/src/rbx_about_text.h", "w", encoding="utf-8", newline="").write(content)
     print("[Warning] src/help.md not found.")
     sys.exit(0)
 
@@ -199,7 +199,7 @@ for text, still_markdown in zip(out, marked):
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
     parts.append('L"' + escaped + '\\r\\n"')
 
-content = ("#ifndef HG_ABOUT_TEXT_H\r\n#define HG_ABOUT_TEXT_H\r\n"
-           "#define HG_ABOUT_HELP_W " + " ".join(parts) + "\r\n#endif")
-open(root + "/src/hg_about_text.h", "w", encoding="utf-8", newline="").write(content)
+content = ("#ifndef RBX_ABOUT_TEXT_H\r\n#define RBX_ABOUT_TEXT_H\r\n"
+           "#define RBX_ABOUT_HELP_W " + " ".join(parts) + "\r\n#endif")
+open(root + "/src/rbx_about_text.h", "w", encoding="utf-8", newline="").write(content)
 print("[Success] src/help.md processed successfully.")

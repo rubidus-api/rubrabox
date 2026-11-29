@@ -1,20 +1,20 @@
-**한국어** | [English](README.md) — **HGFloater v0.18.4** — [Pages](https://rubidus-api.github.io/hgfloater/) — [EXE(x64)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater.exe) · [PDF(en)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater-manual-0.18.4-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater-manual-0.18.4-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater-manual-0.18.4-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/hgfloater/releases/download/v0.18.4/hgfloater-manual-0.18.4-ko-html.zip)
+**한국어** | [English](README.md) — **RubraBox v1.0.0** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-ko-html.zip)
 
-# HGFloater
+# RubraBox
 
 **윈도우 11**용으로, 떠 있는 시계를 누르면 작업 전환기 · 실행기 · 제어판이 펼쳐지는 프로그램입니다.
-순수 C 와 Win32 API 로 작성한 약 700 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
+순수 C 와 Win32 API 로 작성한 약 750 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
 
-**v0.18.4** — 빌드 2026-11-29
+**v1.0.0** — 빌드 2026-11-29
 
-[홈페이지](https://rubidus-api.github.io/hgfloater/ko.html) · [사용 설명서](https://rubidus-api.github.io/hgfloater/ko/) · [User manual](https://rubidus-api.github.io/hgfloater/en/)
+[홈페이지](https://rubidus-api.github.io/rubrabox/ko.html) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/) · [User manual](https://rubidus-api.github.io/rubrabox/en/)
 
-<img src="https://rubidus-api.github.io/hgfloater/screenshots/taskbox.png" alt="태스크박스: 실행 중인 창과 단축 아이콘이 아이콘으로 놓이고, 버튼 열 개가 오른쪽 아래 구석에서 끝나며, 맨 위에 상태 표시줄이 있다" width="480">
+<img src="https://rubidus-api.github.io/rubrabox/screenshots/taskbox.png" alt="태스크박스: 실행 중인 창과 단축 아이콘이 아이콘으로 놓이고, 버튼 열 개가 오른쪽 아래 구석에서 끝나며, 맨 위에 상태 표시줄이 있다" width="480">
 
-## 왜 HGFloater인가
+## 왜 RubraBox인가
 
 윈도우 기본 작업 표시줄은 창, 프로그램, 볼륨, 밝기, 설정을 서로 다른 곳에 두고, 저마다 몇 번씩
-눌러 들어가야 합니다. HGFloater 는 이것들을 어느 모니터에나, 작업 표시줄 위에도 둘 수 있는 작은
+눌러 들어가야 합니다. RubraBox 는 이것들을 어느 모니터에나, 작업 표시줄 위에도 둘 수 있는 작은
 상자 하나에 모읍니다.
 
 - **아이콘 하나에 창 하나, 아이콘 하나에 키 하나.** 열린 창, 모아 둔 단축 아이콘, 컨트롤이 모두
@@ -25,15 +25,15 @@
 
 ## 내려받기와 설치
 
-**[hgfloater.exe 내려받기 — v0.18.4, 700 KB](https://github.com/rubidus-api/hgfloater/releases/latest/download/hgfloater.exe)** · [모든 릴리스](https://github.com/rubidus-api/hgfloater/releases)
+**[rubrabox.exe 내려받기 — v1.0.0, 750 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
 
-윈도우 11 이상, 64비트에서 돕니다. 설치 과정이 없으니 `hgfloater.exe` 를 아무 곳에나 두고 실행하면
+윈도우 11 이상, 64비트에서 돕니다. 설치 과정이 없으니 `rubrabox.exe` 를 아무 곳에나 두고 실행하면
 됩니다. 서명이 없는 파일이라 릴리스마다 SHA-256 을 적어 둡니다. PowerShell 에서
-`Get-FileHash .\hgfloater.exe -Algorithm SHA256` 으로 확인할 수 있습니다.
+`Get-FileHash .\rubrabox.exe -Algorithm SHA256` 으로 확인할 수 있습니다.
 
 ## 빠르게 써 보기
 
-1. `hgfloater.exe` 를 실행합니다. 포인터가 있는 모니터에 시계가 든 작은 상자, 플로터가 나타납니다.
+1. `rubrabox.exe` 를 실행합니다. 포인터가 있는 모니터에 시계가 든 작은 상자, 플로터가 나타납니다.
 2. 플로터를 클릭하거나 어디서든 `Win + Alt + Space` 를 누르면, 창들과 버튼이 든 태스크박스가
    열립니다.
 3. `Set` 을 가리키고 **Open Shortcuts Folder** 를 고른 뒤, 아무 `.lnk` 나 그 폴더에 복사해 넣습니다.
@@ -54,7 +54,7 @@
 - **직접 쓰는 시계 서식**: 플로터의 두 줄이 `strftime` 코드를 받고, 옆에 CPU · 온도 · GPU · 메모리 ·
   배터리 막대가 있습니다.
 
-기능, 키, 설정은 [사용 설명서](https://rubidus-api.github.io/hgfloater/ko/)에 모두 있습니다.
+기능, 키, 설정은 [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/)에 모두 있습니다.
 
 ## 하지 않는 것
 
@@ -71,9 +71,9 @@
 
 ## 문서
 
-- 스크린샷이 있는 [홈페이지](https://rubidus-api.github.io/hgfloater/ko.html).
-- 사용 설명서: [웹(한국어)](https://rubidus-api.github.io/hgfloater/ko/) ·
-  [웹(영어)](https://rubidus-api.github.io/hgfloater/en/). PDF 와 오프라인 HTML 판은 릴리스마다
+- 스크린샷이 있는 [홈페이지](https://rubidus-api.github.io/rubrabox/ko.html).
+- 사용 설명서: [웹(한국어)](https://rubidus-api.github.io/rubrabox/ko/) ·
+  [웹(영어)](https://rubidus-api.github.io/rubrabox/en/). PDF 와 오프라인 HTML 판은 릴리스마다
   첨부합니다.
 - 릴리스 기록은 [CHANGELOG.md](CHANGELOG.md).
 
@@ -86,10 +86,10 @@ make CROSS=x86_64-w64-mingw32- OUT=build release    # 리눅스나 macOS 에서
 build.bat release                                    # MSYS2 를 설치한 윈도우에서
 ```
 
-툴체인 준비와 릴리스 절차는 [설명서](https://rubidus-api.github.io/hgfloater/ko/reference-build.html)에
+툴체인 준비와 릴리스 절차는 [설명서](https://rubidus-api.github.io/rubrabox/ko/reference-build.html)에
 있습니다.
 
 ## 라이선스
 
-MIT 입니다. [LICENSE](LICENSE)를 보세요. HGFloater 는 rubidus-api 가 AI 의 도움을 받아 만드는 작은
-윈도우 유틸리티 모음, HellGates 시리즈의 하나입니다.
+MIT 입니다. [LICENSE](LICENSE)를 보세요. RubraBox 는 v0.18.4 까지 HGFloater 라는
+이름이었습니다. rubidus-api 가 AI 의 도움을 받아 만듭니다.

@@ -1,4 +1,4 @@
-# Generate hg_about_text.h from src/help.md.
+# Generate rbx_about_text.h from src/help.md.
 # Run from the repository root: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gen_about.ps1
 #
 # The About window (F1) is a plain text box, so the help is turned into text a
@@ -6,10 +6,10 @@
 # is the same program for hosts without PowerShell: the rules are listed at its
 # top, and the two must produce the same bytes - change one, change the other.
 $readmePath = 'src/help.md'
-$outputPath = 'src/hg_about_text.h'
+$outputPath = 'src/rbx_about_text.h'
 $enc = New-Object System.Text.UTF8Encoding($false)
 if (-not (Test-Path $readmePath)) {
-    $content = "#ifndef HG_ABOUT_TEXT_H`r`n#define HG_ABOUT_TEXT_H`r`n#define HG_ABOUT_HELP_W L`"(src/help.md not found)`"`r`n#endif"
+    $content = "#ifndef RBX_ABOUT_TEXT_H`r`n#define RBX_ABOUT_TEXT_H`r`n#define RBX_ABOUT_HELP_W L`"(src/help.md not found)`"`r`n#endif"
     [System.IO.File]::WriteAllText($outputPath, $content, $enc)
     Write-Host "[Warning] src/help.md not found." -ForegroundColor Yellow
     exit 0
@@ -150,6 +150,6 @@ for ($i = 0; $i -lt $out.Count; $i++) {
     $parts.Add('L"' + $escaped + '\r\n"')
 }
 $joined = [string]::Join(' ', $parts)
-$content = "#ifndef HG_ABOUT_TEXT_H`r`n#define HG_ABOUT_TEXT_H`r`n#define HG_ABOUT_HELP_W $joined`r`n#endif"
+$content = "#ifndef RBX_ABOUT_TEXT_H`r`n#define RBX_ABOUT_TEXT_H`r`n#define RBX_ABOUT_HELP_W $joined`r`n#endif"
 [System.IO.File]::WriteAllText($outputPath, $content, $enc)
 Write-Host "[Success] src/help.md processed successfully." -ForegroundColor Green

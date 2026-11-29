@@ -1,5 +1,5 @@
 #!/bin/sh
-# Cross-build verification for hgfloater on a Linux host with mingw-w64.
+# Cross-build verification for rubrabox on a Linux host with mingw-w64.
 # Usage: sh scripts/build-mingw.sh [output-dir]
 # Builds a release-flag, warning-clean executable, compiles every test with the
 # same warning set, and runs the host-native tests with the system compiler.

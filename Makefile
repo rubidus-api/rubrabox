@@ -1,7 +1,7 @@
-# hgfloater build
+# rubrabox build
 #
 # Native (MSYS2 MinGW64 on Windows):
-#     make               release build -> hgfloater.exe
+#     make               release build -> rubrabox.exe
 #     make debug         unoptimised build with symbols
 #     make test          build and run the console tests
 #     make clean
@@ -21,7 +21,7 @@ WINDRES := $(CROSS)windres
 PYTHON  ?= python3
 
 OUT ?= .
-EXE := $(OUT)/hgfloater.exe
+EXE := $(OUT)/rubrabox.exe
 
 # The version is semantic and lives in VER.txt (vMAJOR.MINOR.PATCH); bump it
 # there when cutting a release. The build stamp is the moment this build was
@@ -48,43 +48,43 @@ LIBS := -lgdi32 -luser32 -lcomctl32 -ldwmapi -ladvapi32 -lshell32 -lole32 -lolea
         -lcomdlg32 -lsetupapi -lcfgmgr32
 
 SRC := \
-	src/hgfloater.c \
-	src/hg_globals.c \
-	src/hg_utils.c \
-	src/hg_audio.c \
-	src/hg_display.c \
-	src/hg_wmi.c \
-	src/hg_hpkeys.c \
-	src/hg_recbak.c src/hg_recdev.c \
-	src/hg_glyph.c \
-	src/hg_shell.c \
-	src/hg_sysinfo.c \
-	src/hg_config.c \
-	src/hg_calc.c \
-	src/hg_timefmt.c \
-	src/hg_clock.c \
-	src/hg_command.c \
-	src/hg_values.c \
-	src/hg_options.c \
-	src/hg_keys.c \
-	src/hg_tabs.c \
-	src/hg_caphook.c \
-	src/widgets/hg_floater.c \
-	src/widgets/hg_taskbox.c \
-	src/widgets/hg_toolbar.c \
-	src/widgets/hg_taskbox_menus.c \
-	src/widgets/hg_window_list.c \
-	src/widgets/hg_monitor.c \
-	src/widgets/hg_commandbox.c \
-	src/widgets/hg_note.c \
-	src/widgets/hg_clip.c \
-	src/widgets/hg_settings.c \
-	src/widgets/hg_tabbox.c \
-	src/widgets/hg_avbox.c \
-	src/widgets/hg_hilite.c \
-	src/widgets/hg_about.c
+	src/rubrabox.c \
+	src/rbx_globals.c \
+	src/rbx_utils.c \
+	src/rbx_audio.c \
+	src/rbx_display.c \
+	src/rbx_wmi.c \
+	src/rbx_hpkeys.c \
+	src/rbx_recbak.c src/rbx_recdev.c \
+	src/rbx_glyph.c \
+	src/rbx_shell.c \
+	src/rbx_sysinfo.c \
+	src/rbx_config.c \
+	src/rbx_calc.c \
+	src/rbx_timefmt.c \
+	src/rbx_clock.c \
+	src/rbx_command.c \
+	src/rbx_values.c \
+	src/rbx_options.c \
+	src/rbx_keys.c \
+	src/rbx_tabs.c \
+	src/rbx_caphook.c \
+	src/widgets/rbx_floater.c \
+	src/widgets/rbx_taskbox.c \
+	src/widgets/rbx_toolbar.c \
+	src/widgets/rbx_taskbox_menus.c \
+	src/widgets/rbx_window_list.c \
+	src/widgets/rbx_monitor.c \
+	src/widgets/rbx_commandbox.c \
+	src/widgets/rbx_note.c \
+	src/widgets/rbx_clip.c \
+	src/widgets/rbx_settings.c \
+	src/widgets/rbx_tabbox.c \
+	src/widgets/rbx_avbox.c \
+	src/widgets/rbx_hilite.c \
+	src/widgets/rbx_about.c
 
-RES := $(OUT)/hgfloater_res.o
+RES := $(OUT)/rubrabox_res.o
 
 # The tests live in the private sibling and test/ is a link to them, so a public
 # checkout has none and these targets do nothing there. They include the sources
@@ -110,18 +110,18 @@ debug: $(EXE)
 about:
 	@$(PYTHON) scripts/gen_about.py . || echo "[Warning] About text not regenerated."
 
-$(RES): src/hgfloater.rc | $(OUT)
-	$(WINDRES) src/hgfloater.rc -O coff -o $@ \
-		-DHG_RC_VER_MAJOR=$(VER_MAJOR) \
-		-DHG_RC_VER_MINOR=$(VER_MINOR) \
-		-DHG_RC_VER_PATCH=$(VER_PATCH) \
-		-DHG_RC_VER_MINOR_STR=$(VER_MINOR) \
-		-DHG_RC_VER_PATCH_STR=$(VER_PATCH)
+$(RES): src/rubrabox.rc | $(OUT)
+	$(WINDRES) src/rubrabox.rc -O coff -o $@ \
+		-DRBX_RC_VER_MAJOR=$(VER_MAJOR) \
+		-DRBX_RC_VER_MINOR=$(VER_MINOR) \
+		-DRBX_RC_VER_PATCH=$(VER_PATCH) \
+		-DRBX_RC_VER_MINOR_STR=$(VER_MINOR) \
+		-DRBX_RC_VER_PATCH_STR=$(VER_PATCH)
 
 $(EXE): about $(SRC) $(RES) | $(OUT)
 	$(CC) -o $@ $(SRC) $(RES) $(WARNING_FLAGS) $(MODE_FLAGS) $(WIN_FLAGS) \
-		-DHG_VERSION_W=L\"$(VERSION_STRING)\" \
-		'-DHG_BUILD_STAMP_W=L"$(BUILD_STAMP)"' $(LIBS)
+		-DRBX_VERSION_W=L\"$(VERSION_STRING)\" \
+		'-DRBX_BUILD_STAMP_W=L"$(BUILD_STAMP)"' $(LIBS)
 	@echo "build: OK ($@ $(VERSION_STRING), built $(BUILD_STAMP))"
 
 $(OUT):

@@ -4,7 +4,7 @@
 # Usage: sh scripts/release.sh [dist-dir]
 #
 # There is exactly one way to produce what a release publishes, and it ends with
-# the built executable sitting in dist/ as dist/hgfloater.exe - plain, the same
+# the built executable sitting in dist/ as dist/rubrabox.exe - plain, the same
 # bytes the compiler produced, nothing wrapped around it. A release build that
 # left dist/ empty would still look finished, so this script is the step, and it
 # fails rather than finishing without the exe.
@@ -19,7 +19,7 @@
 # READMEs written in 2 do not reach the binary. (Until the help was split from
 # the README there were two passes, so the measured size could be compiled in.)
 #
-# Set HG_RELEASE_ZIP=1 to also drop a zip of the same exe beside it, for a
+# Set RBX_RELEASE_ZIP=1 to also drop a zip of the same exe beside it, for a
 # browser that objects to a bare unsigned .exe. Off by default: the exe is the
 # download.
 #
@@ -46,4 +46,4 @@ sh scripts/verify-release.sh "$DIST"
 echo
 echo "release: $VERSION is ready in $DIST/"
 ls -l "$DIST"
-echo "release: upload $DIST/hgfloater.exe with the checksum above"
+echo "release: upload $DIST/rubrabox.exe with the checksum above"

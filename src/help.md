@@ -1,8 +1,8 @@
-# HGFloater help
+# RubraBox help
 
 This is the short help: what each window is, and the keys and gestures that
 drive it. The full manual, with pictures, is on the web:
-https://rubidus-api.github.io/hgfloater/
+https://rubidus-api.github.io/rubrabox/
 
 ## Start here
 
@@ -15,11 +15,11 @@ https://rubidus-api.github.io/hgfloater/
   copy any `.lnk` or `.url` into that folder. The icon appears within a second.
   A shortcut to a folder goes to the `Dir` list instead. Icons are sorted by
   file name: `0001 Editor.lnk`, `0002 Browser.lnk`.
-- **To quit**, press `Ctrl + Q`, or choose **Exit hgfloater** in the `Set` list.
+- **To quit**, press `Ctrl + Q`, or choose **Exit RubraBox** in the `Set` list.
 
-Only one copy runs at a time. HGFloater has no installer and no service, never
+Only one copy runs at a time. RubraBox has no installer and no service, never
 reaches the network, and keeps everything in
-`%USERPROFILE%\.HellGates\hgfloater\`.
+`%USERPROFILE%\.rubrabox\`.
 
 ## The floater
 
@@ -201,7 +201,7 @@ once.
 - Under **Keys**, `Enter` on a function adds the next chord you press, and `Del`
   removes one.
 
-## Keys anywhere in HGFloater
+## Keys anywhere in RubraBox
 
 | Key | What it does |
 | :--- | :--- |
@@ -218,13 +218,13 @@ editing keys (`Ctrl + X`, `C`, `V`, `Z`, `Y`, `A`) for the text.
 
 | Path | What it holds |
 | :--- | :--- |
-| `%USERPROFILE%\.HellGates\hgfloater\config.ini` | Every setting, plain INI. |
-| `%USERPROFILE%\.HellGates\hgfloater\shortcuts\` | Your `.lnk` and `.url` files. |
-| `%USERPROFILE%\.HellGates\hgfloater\note\` | One `.txt` per note, and `note.ini`. |
+| `%USERPROFILE%\.rubrabox\config.ini` | Every setting, plain INI. |
+| `%USERPROFILE%\.rubrabox\shortcuts\` | Your `.lnk` and `.url` files. |
+| `%USERPROFILE%\.rubrabox\note\` | One `.txt` per note, and `note.ini`. |
 
-Edit `config.ini` while HGFloater is closed; a deleted key comes back with its
+Edit `config.ini` while RubraBox is closed; a deleted key comes back with its
 default at the next start. The only thing written outside this folder is the
 `Run` value of **Start with Windows**, and only while it is on.
 
 The configuration file, every command and every key are described in full in
-the manual: https://rubidus-api.github.io/hgfloater/
+the manual: https://rubidus-api.github.io/rubrabox/
