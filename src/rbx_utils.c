@@ -690,7 +690,7 @@ static void rbx_page_color_key(int page, int which, WCHAR *key, size_t cch)
 
 /* RRGGBB, as every other colour in [colors] is written. Anything else -
  * nothing, "theme", a typo - leaves the page on the theme. */
-static BOOL rbx_parse_rrggbb(const WCHAR *text, COLORREF *out)
+BOOL rbx_parse_rrggbb(const WCHAR *text, COLORREF *out)
 {
     unsigned value = 0;
     int digits = 0;

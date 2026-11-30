@@ -20,6 +20,8 @@ static const WCHAR *const clock_format_labels[RBX_CLOCK_FORMAT_COUNT] = {L"Clock
 static WCHAR s_formats[RBX_CLOCK_FORMAT_COUNT][RBX_TIMEFMT_MAX_FORMAT + 1] = {L"%H:%M", L"%a, %b %-d"};
 static RbxHoverMode s_hover_region = RBX_HOVER_MINUTES; /* which part, when hover is on at all */
 static BOOL s_blink = FALSE;
+static int s_names = RBX_TIMEFMT_NAMES_ENGLISH;
+static const WCHAR *const clock_names_words[RBX_TIMEFMT_NAMES_COUNT] = {L"english", L"korean"};
 
 static BOOL clock_valid_which(int which)
 {
@@ -115,6 +117,7 @@ static void clock_parts(const SYSTEMTIME *st, RbxTimeParts *parts)
     parts->hour = st->wHour;
     parts->minute = st->wMinute;
     parts->second = st->wSecond;
+    parts->names = s_names;
 }
 
 void rbx_clock_render(int which, const SYSTEMTIME *st, WCHAR *out, int cch, RbxTimeSpans *spans)
@@ -149,6 +152,27 @@ BOOL rbx_clock_preview(const WCHAR *format, WCHAR *out, int cch)
     RbxTimeParts parts;
     clock_parts(&st, &parts);
     return rbx_timefmt_format(out, cch, format, &parts, NULL) > 0;
+}
+
+/* ------------------------------------------------------------ names */
+
+int rbx_clock_names(void)
+{
+    return s_names;
+}
+
+const WCHAR *rbx_clock_names_text(int names)
+{
+    return (names >= 0 && names < RBX_TIMEFMT_NAMES_COUNT) ? clock_names_words[names] : L"";
+}
+
+void rbx_clock_set_names(int names)
+{
+    if (names < 0 || names >= RBX_TIMEFMT_NAMES_COUNT)
+        return;
+    s_names = names;
+    WritePrivateProfileStringW(L"floater", L"names", clock_names_words[names], rbx_g_config_path);
+    clock_changed();
 }
 
 /* ------------------------------------------------------------ hover */
@@ -246,6 +270,16 @@ void rbx_clock_load_config(void)
     }
     WritePrivateProfileStringW(L"taskbox", L"hover_region", clock_region_names[s_hover_region], rbx_g_config_path);
 
+    WCHAR names[16];
+    GetPrivateProfileStringW(L"floater", L"names", clock_names_words[RBX_TIMEFMT_NAMES_ENGLISH], names,
+                             (DWORD)RBX_ARRAYSIZE(names), rbx_g_config_path);
+    s_names = RBX_TIMEFMT_NAMES_ENGLISH;
+    for (int i = 0; i < RBX_TIMEFMT_NAMES_COUNT; ++i) {
+        if (_wcsicmp(names, clock_names_words[i]) == 0)
+            s_names = i;
+    }
+    WritePrivateProfileStringW(L"floater", L"names", clock_names_words[s_names], rbx_g_config_path);
+
     s_blink = (GetPrivateProfileIntW(L"floater", L"blink", 0, rbx_g_config_path) != 0);
     WritePrivateProfileStringW(L"floater", L"blink", s_blink ? L"1" : L"0", rbx_g_config_path);
 }
@@ -258,6 +292,8 @@ void rbx_clock_reset_all(void)
     }
     s_hover_region = RBX_HOVER_MINUTES;
     WritePrivateProfileStringW(L"taskbox", L"hover_region", clock_region_names[s_hover_region], rbx_g_config_path);
+    s_names = RBX_TIMEFMT_NAMES_ENGLISH;
+    WritePrivateProfileStringW(L"floater", L"names", clock_names_words[s_names], rbx_g_config_path);
     s_blink = FALSE;
     WritePrivateProfileStringW(L"floater", L"blink", L"0", rbx_g_config_path);
     clock_changed();

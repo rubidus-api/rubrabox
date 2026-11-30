@@ -16,6 +16,7 @@
 #include "widgets/rbx_monitor.h"
 #include "widgets/rbx_settings.h"
 #include "rbx_values.h"
+#include "rbx_clock.h"
 #include "rbx_options.h"
 #include "rbx_keys.h"
 
@@ -568,6 +569,7 @@ static const WCHAR *const cmd_help_show[] = {
     L"  Kinds: windows (w), resize (r), shortcut (c), note (n),",
     L"         monitor (m), sensors (s), tabs (t), value (v),",
     L"         option (o), key (k), folder (f),",
+    L"         clock (no shorthand: c is the shortcuts),",
     L"         theme, tabsinfo (no shorthand - both diagnostics).",
     L"",
     L"Examples:",
@@ -585,6 +587,7 @@ static const WCHAR *const cmd_help_show[] = {
     L"  s t                 every tab of every tabbed window, numbered",
     L"  s v                 the settable values and what they are now",
     L"  s o                 the on/off options and what they are now",
+    L"  show clock          the floater clock's settings and what they are now",
     L"  s k                 every window, function and key; s k floater for one",
     L"  show theme          the colours, opacity and handles the floater is",
     L"                      painted from - run it while it looks wrong",
@@ -731,6 +734,7 @@ static const WCHAR *const cmd_help_clipboard[] = {
 static const WCHAR *const cmd_help_write[] = {
     L"write value <what> <number>            (w v)",
     L"write option <what> <on|off|toggle>    (w o)",
+    L"write clock <name> <value>             (w c)",
     L"",
     L"  Sets one of the values 'show value' lists. <what> is either the",
     L"  number beside it or its name, and a unique leading piece of the",
@@ -758,6 +762,15 @@ static const WCHAR *const cmd_help_write[] = {
     L"  s o                 the options and what they are now",
     L"  w o hoveropen on    open the taskbox on hover again",
     L"  w o tabs toggle     turn tabs-as-icons the other way",
+    L"",
+    L"  'write clock' sets the floater clock. <name> is time or date",
+    L"  (a format, as in the settings window), names (english, korean),",
+    L"  hover (off, minutes, hours, both), blink (on, off) or color",
+    L"  (RRGGBB). 'default' as the value restores the built-in one.",
+    L"",
+    L"  show clock          the settings and what they are now",
+    L"  w c time %I:%M %p   the large line",
+    L"  w c names korean    Korean day and month names",
 };
 
 static const WCHAR *const cmd_help_settings[] = {
@@ -822,7 +835,7 @@ static const RbxCommandHelp cmd_help_table[] = {
     {L"move", L"m", L"move a window, optionally to another display", cmd_help_move, RBX_ARRAYSIZE(cmd_help_move)},
     {L"note", L"n", L"the note list, a new note, or one by number", cmd_help_note, RBX_ARRAYSIZE(cmd_help_note)},
     {L"clipboard", L"b", L"the clipboard history, or take one entry", cmd_help_clipboard, RBX_ARRAYSIZE(cmd_help_clipboard)},
-    {L"write", L"w", L"set a value or an option, as 'show value' and 'show option' list them",
+    {L"write", L"w", L"set a value, an option or the clock, as 'show value' and 'show option' list them",
      cmd_help_write, RBX_ARRAYSIZE(cmd_help_write)},
     {L"config", L"c", L"open config.ini in Notepad", cmd_help_config, RBX_ARRAYSIZE(cmd_help_config)},
     {L"settings", L"set", L"the settings window: options, values and keys", cmd_help_settings,
@@ -1245,6 +1258,33 @@ static void cmd_show_options(void)
     commandbox_print(L"     set one with 'write option <number|name> <on|off|toggle>'");
 }
 
+static void cmd_clock_say_format(int which, const WCHAR *word)
+{
+    WCHAR preview[RBX_TIMEFMT_OUT_CCH];
+    rbx_clock_preview(rbx_clock_format(which), preview, (int)RBX_ARRAYSIZE(preview));
+    cmd_printf(L"%-6ls %ls   -> %ls", word, rbx_clock_format(which), preview);
+}
+
+static void cmd_clock_say_color(void)
+{
+    COLORREF color = rbx_clock_blink_color();
+    cmd_printf(L"color  %02X%02X%02X", GetRValue(color), GetGValue(color), GetBValue(color));
+}
+
+/* The words `write clock hover` takes, in RbxHoverMode's order. */
+static const WCHAR *const cmd_hover_words[RBX_HOVER_MODE_COUNT] = {L"off", L"minutes", L"hours", L"both"};
+
+static void cmd_show_clock(void)
+{
+    cmd_clock_say_format(RBX_CLOCK_FORMAT_TIME, L"time");
+    cmd_clock_say_format(RBX_CLOCK_FORMAT_DATE, L"date");
+    cmd_printf(L"names  %ls", rbx_clock_names_text(rbx_clock_names()));
+    cmd_printf(L"hover  %ls", cmd_hover_words[rbx_clock_hover_mode()]);
+    cmd_printf(L"blink  %ls", rbx_clock_blink() ? L"on" : L"off");
+    cmd_clock_say_color();
+    commandbox_print(L"     set one with 'write clock <name> <value>', or <value> 'default'");
+}
+
 static void cmd_show(int argc, WCHAR *argv[])
 {
     if (argc < 2) {
@@ -1269,6 +1309,8 @@ static void cmd_show(int argc, WCHAR *argv[])
         cmd_show_values();
     } else if (cmd_word_is(argv[1], L"option", L"o") || cmd_word_is(argv[1], L"options", NULL)) {
         cmd_show_options();
+    } else if (cmd_word_is(argv[1], L"clock", NULL)) {
+        cmd_show_clock();
     } else if (cmd_word_is(argv[1], L"key", L"k") || cmd_word_is(argv[1], L"keys", NULL)) {
         cmd_show_keys((argc >= 3) ? argv[2] : NULL);
     } else if (cmd_word_is(argv[1], L"theme", NULL)) {
@@ -1286,7 +1328,7 @@ static void cmd_show(int argc, WCHAR *argv[])
     } else {
         cmd_printf(
             L"show: unknown kind '%ls' (windows, resize, shortcut, folder, note, monitor, sensors, tabs, "
-            L"value, option, key, theme)",
+            L"value, option, clock, key, theme)",
                    argv[1]);
     }
 }
@@ -1331,15 +1373,104 @@ static void cmd_write_option(int argc, WCHAR *argv[])
         commandbox_print(message);
 }
 
-static void cmd_write(int argc, WCHAR *argv[])
+static void cmd_write_clock_format(int which, const WCHAR *word, const WCHAR *typed)
 {
+    if (cmd_word_is(typed, L"default", NULL))
+        typed = rbx_clock_default_format(which);
+
+    int at = 0;
+    int result = rbx_clock_set_format(which, typed, &at);
+    if (result == RBX_CLOCK_SET_NOT_KEPT) {
+        cmd_printf(L"write clock: the settings file did not keep it; %ls stays %ls", word, rbx_clock_format(which));
+    } else if (result != RBX_CLOCK_SET_OK) {
+        cmd_printf(L"write clock: not usable, character %d: %ls; %ls stays %ls", at + 1,
+                   rbx_timefmt_error_text((RbxTimefmtError)result), word, rbx_clock_format(which));
+    } else {
+        cmd_clock_say_format(which, word);
+    }
+}
+
+/* `line` is the whole line: a format holds spaces, and the tokens have lost them. */
+static void cmd_write_clock(int argc, WCHAR *argv[], const WCHAR *line)
+{
+    if (argc < 4) {
+        commandbox_print(L"write clock <name> <value> - 'show clock' lists them:");
+        cmd_show_clock();
+        return;
+    }
+
+    const WCHAR *name = argv[2];
+    /* One word for everything but a format, so trailing blanks do not matter. */
+    const WCHAR *value = argv[3];
+    BOOL is_default = cmd_word_is(value, L"default", NULL);
+
+    if (cmd_word_is(name, L"time", NULL)) {
+        cmd_write_clock_format(RBX_CLOCK_FORMAT_TIME, L"time", cmd_tail(line, 3));
+    } else if (cmd_word_is(name, L"date", NULL)) {
+        cmd_write_clock_format(RBX_CLOCK_FORMAT_DATE, L"date", cmd_tail(line, 3));
+    } else if (cmd_word_is(name, L"names", NULL)) {
+        int names = is_default ? RBX_TIMEFMT_NAMES_ENGLISH : -1;
+        for (int i = 0; i < RBX_TIMEFMT_NAMES_COUNT; ++i) {
+            if (cmd_word_is(value, rbx_clock_names_text(i), NULL))
+                names = i;
+        }
+        if (names < 0) {
+            cmd_printf(L"write clock: names are english or korean, not '%ls'", value);
+            return;
+        }
+        rbx_clock_set_names(names);
+        cmd_printf(L"names  %ls", rbx_clock_names_text(rbx_clock_names()));
+        cmd_clock_say_format(RBX_CLOCK_FORMAT_DATE, L"date");
+    } else if (cmd_word_is(name, L"hover", NULL)) {
+        int mode = is_default ? RBX_HOVER_CLICK_ONLY : -1;
+        for (int i = 0; i < RBX_HOVER_MODE_COUNT; ++i) {
+            if (cmd_word_is(value, cmd_hover_words[i], NULL))
+                mode = i;
+        }
+        if (mode < 0) {
+            cmd_printf(L"write clock: hover is off, minutes, hours or both, not '%ls'", value);
+            return;
+        }
+        rbx_clock_set_hover_mode((RbxHoverMode)mode);
+        cmd_printf(L"hover  %ls", cmd_hover_words[rbx_clock_hover_mode()]);
+    } else if (cmd_word_is(name, L"blink", NULL)) {
+        BOOL on = cmd_word_is(value, L"on", NULL);
+        if (!on && !is_default && !cmd_word_is(value, L"off", NULL)) {
+            cmd_printf(L"write clock: blink is on or off, not '%ls'", value);
+            return;
+        }
+        rbx_clock_set_blink(on);
+        cmd_printf(L"blink  %ls", rbx_clock_blink() ? L"on" : L"off");
+    } else if (cmd_word_is(name, L"color", L"colour")) {
+        COLORREF color = 0;
+        if (is_default) {
+            rbx_clock_reset_blink_color();
+        } else if (rbx_parse_rrggbb((value[0] == L'#') ? value + 1 : value, &color)) {
+            rbx_clock_set_blink_color(color);
+        } else {
+            cmd_printf(L"write clock: a colour is six hex digits, as in FF8C28, not '%ls'", value);
+            return;
+        }
+        cmd_clock_say_color();
+    } else {
+        cmd_printf(L"write clock: no setting called '%ls' (time, date, names, hover, blink, color)", name);
+    }
+}
+
+static void cmd_write(int argc, WCHAR *argv[], const WCHAR *line)
+{
+    if (argc >= 2 && cmd_word_is(argv[1], L"clock", L"c")) {
+        cmd_write_clock(argc, argv, line);
+        return;
+    }
     if (argc >= 2 && (cmd_word_is(argv[1], L"option", L"o") || cmd_word_is(argv[1], L"options", NULL))) {
         cmd_write_option(argc, argv);
         return;
     }
 
     if (argc < 2 || !(cmd_word_is(argv[1], L"value", L"v") || cmd_word_is(argv[1], L"values", NULL))) {
-        commandbox_print(L"write: 'write value' or 'write option', as in 'w v brightness 60' or 'w o tabs on'");
+        commandbox_print(L"write: 'write value', 'write option' or 'write clock', as in 'w v brightness 60', 'w o tabs on' "
+                         L"or 'w c time %H:%M'");
         return;
     }
     if (argc < 4) {
@@ -1791,7 +1922,7 @@ BOOL rbx_command_execute(const WCHAR *line)
     } else if (cmd_word_is(argv[0], L"clipboard", L"b")) {
         moved_focus = cmd_clipboard(argc, argv);
     } else if (cmd_word_is(argv[0], L"write", L"w")) {
-        cmd_write(argc, argv);
+        cmd_write(argc, argv, line);
     } else if (cmd_word_is(argv[0], L"settings", L"set")) {
         rbx_settings_toggle_window();
         commandbox_print(L"settings: the window is open");

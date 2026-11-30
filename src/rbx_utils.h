@@ -294,6 +294,8 @@ void rbx_document_paint_background_for(HWND hwnd, HDC hdc, int page);
 void rbx_apply_dwm_attributes_document_for(HWND hwnd, int page);
 const WCHAR *rbx_document_page_name(int page);
 /* The colour the reader set, if any: FALSE means the page follows the theme. */
+/* Exactly six hex digits, RRGGBB; anything else is FALSE. */
+BOOL rbx_parse_rrggbb(const WCHAR *text, COLORREF *out);
 BOOL rbx_document_page_color(int page, int which, COLORREF *out);
 /* Set (or, with set FALSE, return to the theme), save, and repaint the page's
  * windows. */

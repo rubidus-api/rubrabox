@@ -53,7 +53,8 @@ window under **Floater Clock**.
 | `%a` | Sun | `%A` | Sunday |
 | `%e` | day, space-padded | `%%` | a percent sign |
 
-A minus drops the padding: `%-d` is `6` where `%d` is `06`.
+A minus drops the padding: `%-d` is `6` where `%d` is `06`. Day and month names
+are English, or Korean with **Day and Month Names** in the settings window.
 
 ## The taskbox
 
@@ -145,6 +146,7 @@ list (on a number row they turn the value), `Esc` steps out.
 | `find note word` | `f n word` | Notes that hold `word`. |
 | `clipboard 3` | `b 3` | Make clip 3 the current one. |
 | `show option`, `write option 1 on` | `s o`, `w o 1 on` | The switches, and set one. |
+| `show clock`, `write clock names korean` | `w c names korean` | The floater clock, and set one part. |
 | `show value`, `write value 1 60` | `s v`, `w v 1 60` | The values, and set one. |
 | `show key`, `bind`, `unbind` | `s k` | The keys, and change them. |
 | `show sensors` | `s s` | Every temperature sensor found. |

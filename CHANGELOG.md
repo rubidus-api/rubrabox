@@ -7,6 +7,14 @@ Releases before v1.0.0 carried the name HGFloater (`hgfloater.exe`); their notes
 
 ## [Unreleased]
 
+## [v1.0.1] - 2026-12-01
+
+### Added
+- **The floater clock can be set from the command box**: `write clock` sets both formats, the names'
+  language, the hover part, the colour change and its colour; `show clock` lists them.
+- **Korean day and month names** for the floater's formats: **Day and Month Names** in the settings
+  window, `write clock names korean`, or `[floater] names=korean`. English stays the default.
+
 ## [v1.0.0] - 2026-11-29
 
 The first release as RubraBox. It does what HGFloater v0.18.4 did.

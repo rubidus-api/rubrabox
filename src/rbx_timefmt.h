@@ -24,6 +24,8 @@
  *   %d  day, 01-31           %e  day, space padded   %j  day of the year, 001-366
  *   %a  Sun ... Sat          %A  Sunday ... Saturday
  *   %%  a percent sign
+ * The names are Korean instead when RbxTimeParts.names says so: %a is one
+ * syllable, %A the whole word, %b and %B both the month's number and its word.
  * A minus between the percent and a numeric code drops the padding: %-d is 6
  * where %d is 06. It is refused on the codes that are words. */
 
@@ -45,6 +47,14 @@ typedef enum RbxTimefmtError {
     RBX_TIMEFMT_OUTPUT    /* could render longer than RBX_TIMEFMT_OUT_CCH - 1 */
 } RbxTimefmtError;
 
+/* The language of the day and month names. The caller chooses; the system's
+ * locale is never asked. */
+enum {
+    RBX_TIMEFMT_NAMES_ENGLISH = 0,
+    RBX_TIMEFMT_NAMES_KOREAN,
+    RBX_TIMEFMT_NAMES_COUNT
+};
+
 typedef struct RbxTimeParts {
     int year;   /* 2026 */
     int month;  /* 1-12 */
@@ -53,6 +63,7 @@ typedef struct RbxTimeParts {
     int hour;   /* 0-23 */
     int minute; /* 0-59 */
     int second; /* 0-59 */
+    int names;  /* RBX_TIMEFMT_NAMES_*, 0 = English; anything unknown is English */
 } RbxTimeParts;
 
 /* Where the first hour code and the first minute code were written, as

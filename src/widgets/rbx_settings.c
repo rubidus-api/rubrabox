@@ -45,14 +45,15 @@ enum {
 };
 
 /* The floater clock's rows. Not rows of the options or the values table because
- * none of them is a switch or a number: one is a choice of four, one is a
+ * none of them is a switch or a number: two are a choice, one is a
  * colour, and two are text. */
 enum {
     RBX_CLOCK_ROW_HOVER = 1,
     RBX_CLOCK_ROW_BLINK,
     RBX_CLOCK_ROW_BLINK_COLOR,
     RBX_CLOCK_ROW_TIME_FORMAT,
-    RBX_CLOCK_ROW_DATE_FORMAT
+    RBX_CLOCK_ROW_DATE_FORMAT,
+    RBX_CLOCK_ROW_NAMES
 };
 
 /* The three families, and what each is for.
@@ -421,9 +422,9 @@ static void settings_fill_clock(HWND list, const WCHAR *filter)
     BOOL filtering = (filter && filter[0] != L'\0');
     BOOL added_heading = FALSE;
 
-    WCHAR rows_txt[5][256];
-    int row_nums[5] = {RBX_CLOCK_ROW_HOVER, RBX_CLOCK_ROW_BLINK, RBX_CLOCK_ROW_BLINK_COLOR, RBX_CLOCK_ROW_TIME_FORMAT,
-                       RBX_CLOCK_ROW_DATE_FORMAT};
+    WCHAR rows_txt[6][256];
+    int row_nums[6] = {RBX_CLOCK_ROW_HOVER, RBX_CLOCK_ROW_BLINK, RBX_CLOCK_ROW_BLINK_COLOR, RBX_CLOCK_ROW_TIME_FORMAT,
+                       RBX_CLOCK_ROW_DATE_FORMAT, RBX_CLOCK_ROW_NAMES};
     StringCchPrintfW(rows_txt[0], RBX_ARRAYSIZE(rows_txt[0]), L"   %-34ls %ls", L"Open the Taskbox from the Floater",
                      rbx_clock_hover_mode_text(rbx_clock_hover_mode()));
     StringCchPrintfW(rows_txt[1], RBX_ARRAYSIZE(rows_txt[1]), L"   %-34ls %ls", L"Change Hour/Minute Colour (0.5s)",
@@ -436,7 +437,10 @@ static void settings_fill_clock(HWND list, const WCHAR *filter)
     StringCchPrintfW(rows_txt[4], RBX_ARRAYSIZE(rows_txt[4]), L"   %-34ls %ls",
                      rbx_clock_format_label(RBX_CLOCK_FORMAT_DATE), rbx_clock_format(RBX_CLOCK_FORMAT_DATE));
 
-    for (int i = 0; i < 5; ++i) {
+    StringCchPrintfW(rows_txt[5], RBX_ARRAYSIZE(rows_txt[5]), L"   %-34ls %ls", L"Day and Month Names",
+                     rbx_clock_names_text(rbx_clock_names()));
+
+    for (int i = 0; i < (int)RBX_ARRAYSIZE(row_nums); ++i) {
         if (!settings_matches_filter(filter, rows_txt[i]))
             continue;
         if (!added_heading) {
@@ -754,6 +758,9 @@ static void settings_describe(HWND hwnd)
         case RBX_CLOCK_ROW_HOVER:
             settings_say(hwnd, L"Left/Right or Enter: click only, or hover on the minutes, the hours, or both.");
             break;
+        case RBX_CLOCK_ROW_NAMES:
+            settings_say(hwnd, L"Left/Right or Enter: English or Korean for %a %A %b %B.  R restores English.");
+            break;
         case RBX_CLOCK_ROW_BLINK:
             settings_say(hwnd, L"Enter or Space switches it.");
             break;
@@ -1043,6 +1050,21 @@ static BOOL settings_clock_row_command(HWND hwnd, int number, UINT vk)
         settings_fill(hwnd);
         StringCchPrintfW(message, RBX_ARRAYSIZE(message), L"Taskbox opens from the floater: %ls",
                          rbx_clock_hover_mode_text(rbx_clock_hover_mode()));
+        settings_say(hwnd, message);
+        return TRUE;
+    }
+    case RBX_CLOCK_ROW_NAMES: {
+        if (!act && vk != VK_LEFT && vk != VK_RIGHT && vk != 'R')
+            return FALSE;
+        int names = (rbx_clock_names() + 1) % RBX_TIMEFMT_NAMES_COUNT;
+        if (vk == 'R')
+            names = RBX_TIMEFMT_NAMES_ENGLISH;
+        rbx_clock_set_names(names);
+        settings_fill(hwnd);
+        WCHAR preview[RBX_TIMEFMT_OUT_CCH];
+        rbx_clock_preview(rbx_clock_format(RBX_CLOCK_FORMAT_DATE), preview, (int)RBX_ARRAYSIZE(preview));
+        StringCchPrintfW(message, RBX_ARRAYSIZE(message), L"Day and month names: %ls   -> %ls",
+                         rbx_clock_names_text(rbx_clock_names()), preview);
         settings_say(hwnd, message);
         return TRUE;
     }

@@ -1,11 +1,11 @@
-**한국어** | [English](README.md) — **RubraBox v1.0.0** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.0/rubrabox-manual-1.0.0-ko-html.zip)
+**한국어** | [English](README.md) — **RubraBox v1.0.1** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-ko-html.zip)
 
 # RubraBox
 
 **윈도우 11**용으로, 떠 있는 시계를 누르면 작업 전환기 · 실행기 · 제어판이 펼쳐지는 프로그램입니다.
-순수 C 와 Win32 API 로 작성한 약 750 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
+순수 C 와 Win32 API 로 작성한 약 760 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
 
-**v1.0.0** — 빌드 2026-11-29
+**v1.0.1** — 빌드 2026-12-01
 
 [홈페이지](https://rubidus-api.github.io/rubrabox/ko.html) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/) · [User manual](https://rubidus-api.github.io/rubrabox/en/)
 
@@ -25,7 +25,7 @@
 
 ## 내려받기와 설치
 
-**[rubrabox.exe 내려받기 — v1.0.0, 750 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
+**[rubrabox.exe 내려받기 — v1.0.1, 760 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
 
 윈도우 11 이상, 64비트에서 돕니다. 설치 과정이 없으니 `rubrabox.exe` 를 아무 곳에나 두고 실행하면
 됩니다. 서명이 없는 파일이라 릴리스마다 SHA-256 을 적어 둡니다. PowerShell 에서

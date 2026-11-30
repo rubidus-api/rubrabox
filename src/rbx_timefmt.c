@@ -12,7 +12,12 @@ static const wchar_t *const timefmt_days[7] = {L"Sunday",   L"Monday", L"Tuesday
 static const wchar_t *const timefmt_months[12] = {L"January", L"February", L"March",     L"April",
                                                   L"May",     L"June",     L"July",      L"August",
                                                   L"September", L"October", L"November", L"December"};
-/* The longest name in each table: Wednesday, September. */
+/* Korean, escaped so the source stays ASCII: il, wol, hwa, su, mok, geum, to. */
+static const wchar_t timefmt_days_ko[7] = {0xC77C, 0xC6D4, 0xD654, 0xC218, 0xBAA9, 0xAE08, 0xD1A0};
+static const wchar_t timefmt_day_suffix_ko[] = {0xC694, 0xC77C, 0};
+static const wchar_t timefmt_month_suffix_ko = 0xC6D4;
+/* The longest name in any table: Wednesday, September. Validation counts this
+ * whatever the language, so a change of language never makes a format invalid. */
 #define RBX_TIMEFMT_LONGEST_NAME 9
 
 /* What a code is, and the most characters it can write. 0 for a character that
@@ -178,6 +183,21 @@ static int timefmt_put_number(wchar_t *out, int cch, int *pos, int value, int wi
     return 1;
 }
 
+static int timefmt_put_day(wchar_t *out, int cch, int *pos, int wday, int korean, int whole)
+{
+    if (!korean)
+        return timefmt_put_text(out, cch, pos, timefmt_days[wday], whole ? -1 : 3);
+    return timefmt_put(out, cch, pos, timefmt_days_ko[wday]) &&
+           (!whole || timefmt_put_text(out, cch, pos, timefmt_day_suffix_ko, -1));
+}
+
+static int timefmt_put_month(wchar_t *out, int cch, int *pos, int month, int korean, int whole)
+{
+    if (!korean)
+        return timefmt_put_text(out, cch, pos, timefmt_months[month - 1], whole ? -1 : 3);
+    return timefmt_put_number(out, cch, pos, month, 1, 0) && timefmt_put(out, cch, pos, timefmt_month_suffix_ko);
+}
+
 static int timefmt_clamp(int value, int low, int high)
 {
     if (value < low)
@@ -219,6 +239,7 @@ int rbx_timefmt_format(wchar_t *out, int cch, const wchar_t *format, const RbxTi
     int hour = timefmt_clamp(parts->hour, 0, 23);
     int minute = timefmt_clamp(parts->minute, 0, 59);
     int second = timefmt_clamp(parts->second, 0, 59);
+    int korean = (parts->names == RBX_TIMEFMT_NAMES_KOREAN);
     int hour12 = hour % 12;
     if (hour12 == 0)
         hour12 = 12;
@@ -280,16 +301,16 @@ int rbx_timefmt_format(wchar_t *out, int cch, const wchar_t *format, const RbxTi
             ok = timefmt_put_number(out, cch, &pos, timefmt_day_of_year(year, month, day), 3, zero);
             break;
         case L'a':
-            ok = timefmt_put_text(out, cch, &pos, timefmt_days[wday], 3);
+            ok = timefmt_put_day(out, cch, &pos, wday, korean, 0);
             break;
         case L'A':
-            ok = timefmt_put_text(out, cch, &pos, timefmt_days[wday], -1);
+            ok = timefmt_put_day(out, cch, &pos, wday, korean, 1);
             break;
         case L'b':
-            ok = timefmt_put_text(out, cch, &pos, timefmt_months[month - 1], 3);
+            ok = timefmt_put_month(out, cch, &pos, month, korean, 0);
             break;
         case L'B':
-            ok = timefmt_put_text(out, cch, &pos, timefmt_months[month - 1], -1);
+            ok = timefmt_put_month(out, cch, &pos, month, korean, 1);
             break;
         case L'%':
             ok = timefmt_put(out, cch, &pos, L'%');

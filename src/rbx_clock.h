@@ -26,7 +26,7 @@ typedef enum RbxHoverMode {
     RBX_HOVER_MODE_COUNT
 } RbxHoverMode;
 
-/* Reads [floater] time_format, date_format, blink and [taskbox] hover_region.
+/* Reads [floater] time_format, date_format, names, blink and [taskbox] hover_region.
  * A value that is missing, too long, or not a valid format is replaced by its
  * default, in memory and in the file. */
 void rbx_clock_load_config(void);
@@ -58,6 +58,11 @@ const WCHAR *rbx_clock_hover_mode_text(RbxHoverMode mode);
 
 BOOL rbx_clock_blink(void);
 void rbx_clock_set_blink(BOOL on);
+/* The language of the day and month names: RBX_TIMEFMT_NAMES_*. */
+int rbx_clock_names(void);
+void rbx_clock_set_names(int names);
+const WCHAR *rbx_clock_names_text(int names);
+
 COLORREF rbx_clock_blink_color(void);
 void rbx_clock_set_blink_color(COLORREF color);
 void rbx_clock_reset_blink_color(void);
