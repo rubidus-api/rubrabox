@@ -68,6 +68,8 @@ static const RbxKeyActionRow rbx_key_actions[] = {
      L"", 0, FALSE},
     {RBX_KEYCTX_TASKBOX, L"optionsmenu", NULL, L"The A/V list",
      L"as if the A/V button had been chosen", L"Ctrl+O", 0, FALSE},
+    {RBX_KEYCTX_TASKBOX, L"filter", NULL, L"Filter the windows and shortcuts",
+     L"type a name; Enter opens the focused match, Esc ends it", L"Slash, Ctrl+F", 0, FALSE},
 
     /* -- the command box */
     {RBX_KEYCTX_COMMANDBOX, L"scrollmode", L"scroll-mode", L"Scroll mode",
@@ -177,7 +179,7 @@ static const RbxKeyNameRow rbx_key_names[] = {
     {L"Up", VK_UP},            {L"Down", VK_DOWN},      {L"Left", VK_LEFT},
     {L"Right", VK_RIGHT},      {L"Plus", VK_OEM_PLUS},  {L"Minus", VK_OEM_MINUS},
     {L"NumPlus", VK_ADD},      {L"NumMinus", VK_SUBTRACT}, {L"Comma", VK_OEM_COMMA},
-    {L"Period", VK_OEM_PERIOD}, {L"Pause", VK_PAUSE},   {L"PrintScreen", VK_SNAPSHOT},
+    {L"Period", VK_OEM_PERIOD}, {L"Slash", VK_OEM_2},  {L"Pause", VK_PAUSE},   {L"PrintScreen", VK_SNAPSHOT},
 };
 
 static BOOL key_name_to_vk(const WCHAR *word, UINT *out_vk)

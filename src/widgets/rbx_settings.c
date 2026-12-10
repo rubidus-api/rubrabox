@@ -250,12 +250,23 @@ static void settings_apply_font(HWND hwnd)
     settings_update_item_heights(hwnd);
 }
 
+/* The filter and the format edit are fields (R1.24): the window paints them
+ * (the field colour, a line, the accent while focused), and the one-line edit
+ * sits in the middle. Set by settings_layout, in client coordinates; the format
+ * field is empty while no format row is being edited. */
+static RECT s_settings_filter_field;
+static RECT s_settings_edit_field;
+
 static void settings_layout(HWND hwnd, int width, int height)
 {
     double ws = rbx_window_scale(hwnd);
     int pad = SCW(ws, 8);
-    int status_h = settings_line_height() + SCW(ws, 10);
-    int filter_h = settings_line_height() + SCW(ws, 8);
+    int margin = SCW(ws, 5);
+    if (margin < 3)
+        margin = 3;
+    int line_h = rbx_font_line_height(hwnd, rbx_g_commandbox_font);
+    int status_h = rbx_calc_field_row(line_h, margin, settings_line_height() + SCW(ws, 10));
+    int filter_h = rbx_calc_field_row(line_h, margin, settings_line_height() + SCW(ws, 8));
     if (filter_h < SCW(ws, 28))
         filter_h = SCW(ws, 28);
 
@@ -271,12 +282,21 @@ static void settings_layout(HWND hwnd, int width, int height)
         list_h = 0;
     int inner_w = (width - pad * 2 > 0) ? width - pad * 2 : 0;
 
-    if (filter)
-        MoveWindow(filter, pad + 1, pad + 1, (inner_w > 2) ? inner_w - 2 : inner_w, filter_h - 2, TRUE);
+    int text_margin = SCW(ws, 4);
+    SetRect(&s_settings_filter_field, pad, pad, pad + inner_w, pad + filter_h);
+    RECT inner = s_settings_filter_field;
+    InflateRect(&inner, -1, -1);
+    rbx_place_field_edit(filter, &inner, line_h, text_margin);
     if (list)
         MoveWindow(list, pad, list_top, inner_w, list_h, TRUE);
-    if (edit && edit_h > 0)
-        MoveWindow(edit, pad, list_top + list_h + pad, inner_w, status_h, TRUE);
+    SetRectEmpty(&s_settings_edit_field);
+    if (edit && edit_h > 0) {
+        SetRect(&s_settings_edit_field, pad, list_top + list_h + pad, pad + inner_w, list_top + list_h + pad + status_h);
+        inner = s_settings_edit_field;
+        InflateRect(&inner, -1, -1);
+        rbx_place_field_edit(edit, &inner, line_h, text_margin);
+    }
+    InvalidateRect(hwnd, NULL, TRUE); /* the fields are painted by the window */
     if (status)
         MoveWindow(status, pad, list_top + list_h + pad + edit_h, inner_w, status_h, TRUE);
 }
@@ -1481,7 +1501,7 @@ static LRESULT CALLBACK settings_filter_subclass_proc(HWND hwnd, UINT msg, WPARA
     (void)ref_data;
     HWND parent = GetParent(hwnd);
     if (msg == WM_SETFOCUS || msg == WM_KILLFOCUS)
-        InvalidateRect(parent, NULL, FALSE);
+        InvalidateRect(parent, NULL, TRUE); /* the field's line follows the focus */
     if (msg == WM_KEYDOWN) {
         if ((GetKeyState(VK_CONTROL) < 0) && w_param == 'W') {
             PostMessageW(parent, WM_CLOSE, 0, 0);
@@ -1616,7 +1636,9 @@ LRESULT CALLBACK settings_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l
                         WS_CHILD | WS_VISIBLE | WS_TABSTOP | WS_VSCROLL | WS_HSCROLL | LBS_NOTIFY | LBS_HASSTRINGS |
                             LBS_OWNERDRAWVARIABLE,
                         0, 0, 0, 0, hwnd, (HMENU)RBX_SETTINGS_LIST_ID, instance, NULL);
-        CreateWindowExW(0, L"STATIC", NULL, WS_CHILD | WS_VISIBLE | SS_LEFTNOWORDWRAP, 0, 0, 0, 0, hwnd,
+        /* SS_CENTERIMAGE: a one-line static keeps its text in the middle of
+         * the line, which grows with the font (R1.24). */
+        CreateWindowExW(0, L"STATIC", NULL, WS_CHILD | WS_VISIBLE | SS_LEFTNOWORDWRAP | SS_CENTERIMAGE, 0, 0, 0, 0, hwnd,
                         (HMENU)RBX_SETTINGS_STATUS_ID, instance, NULL);
 
         /* Hidden until a format row asks for it. Single line, so no line break
@@ -1787,16 +1809,21 @@ LRESULT CALLBACK settings_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l
 
     case WM_ERASEBKGND: {
         rbx_document_paint_background(hwnd, (HDC)w_param);
-        HWND filter = GetDlgItem(hwnd, RBX_SETTINGS_FILTER_ID);
-        if (filter) {
-            RECT fr;
-            GetWindowRect(filter, &fr);
-            MapWindowPoints(NULL, hwnd, (POINT *)&fr, 2);
-            InflateRect(&fr, 1, 1);
-            const RbxUiPalette *dpal = rbx_ui_doc_palette();
-            HBRUSH fbr = rbx_cached_solid_brush((GetFocus() == filter) ? dpal->accent2 : dpal->line_strong);
-            if (fbr)
-                FrameRect((HDC)w_param, &fr, fbr);
+        const RbxUiPalette *dpal = rbx_ui_doc_palette();
+        HBRUSH fill = rbx_cached_solid_brush(rbx_document_field_colors().bg);
+        const struct {
+            const RECT *field;
+            int id;
+        } fields[] = {{&s_settings_filter_field, RBX_SETTINGS_FILTER_ID}, {&s_settings_edit_field, RBX_SETTINGS_EDIT_ID}};
+        for (int i = 0; i < (int)RBX_ARRAYSIZE(fields); ++i) {
+            HWND child = GetDlgItem(hwnd, fields[i].id);
+            if (!child || IsRectEmpty(fields[i].field) || !IsWindowVisible(child))
+                continue;
+            if (fill)
+                FillRect((HDC)w_param, fields[i].field, fill);
+            HBRUSH line = rbx_cached_solid_brush((GetFocus() == child) ? dpal->accent2 : dpal->line_strong);
+            if (line)
+                FrameRect((HDC)w_param, fields[i].field, line);
         }
         return 1;
     }

@@ -103,6 +103,11 @@ extern POINT rbx_g_last_mouse_pos;
  * rbx_keyboard_mode_begin in rbx_taskbox.h for what it changes and why. */
 extern BOOL rbx_g_keyboard_mode;
 extern BOOL rbx_g_badge_mod_peek; /* TRUE while Shift/Ctrl/Alt is held in Taskbox (D-U1) */
+/* The taskbox filter (R1.23): on from `/` or Ctrl+F until Esc, a run or a hide;
+ * the query is what has been typed since. */
+#define RBX_TASKBOX_FILTER_CCH 64
+extern BOOL rbx_g_taskbox_filter_on;
+extern WCHAR rbx_g_taskbox_filter[RBX_TASKBOX_FILTER_CCH];
 extern BOOL rbx_g_hover_check_armed;
 extern BOOL rbx_g_floater_show_stats; /* [floater] show_stats: battery/CPU/memory line */
 extern RECT rbx_g_floater_home_rect;   /* floater position before a click/hotkey expand */

@@ -7,6 +7,20 @@ Releases before v1.0.0 carried the name HGFloater (`hgfloater.exe`); their notes
 
 ## [Unreleased]
 
+## [v1.0.2] - 2026-12-11
+
+### Added
+- **Find an icon by name in the taskbox**: press `/` or `Ctrl + F` and type. Windows match by title or
+  program file name, shortcuts by name; what does not match is dimmed in place. The arrows or `Tab` step
+  between the matches, `Enter` opens one, `Esc` ends the filter.
+
+### Fixed
+- **Clipboard history, notes and settings**: the clipboard's search and maximum boxes, the note list's search box and
+  the settings window's filter and format boxes show their text in the middle of the box, with any font and size;
+  the boxes grow with the font.
+- **Notes**: with a large font the search box is no longer squeezed by the buttons; it moves to its own row under
+  them.
+
 ## [v1.0.1] - 2026-12-01
 
 ### Added

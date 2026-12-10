@@ -44,6 +44,10 @@ static HWND s_clip_wnd = NULL;      /* the history window, or NULL */
 static HWND s_clip_listener = NULL; /* message-only; outlives the window */
 static HFONT s_clip_font = NULL;
 static HFONT s_clip_idx_font = NULL;
+/* The two fields the parent paints (R1.24): the search box, and the maximum's
+ * number box with its spin. Set by clip_layout, in client coordinates. */
+static RECT s_clip_search_field;
+static RECT s_clip_max_field;
 static int s_clip_hover_row = -1;
 static BOOL s_clip_started = FALSE;
 
@@ -529,6 +533,8 @@ static int clip_row_height(HWND hwnd)
     return (h < min_h) ? min_h : h;
 }
 
+static void clip_layout(HWND hwnd, int width, int height);
+
 static void clip_apply_font(HWND hwnd)
 {
     clip_load_view();
@@ -562,41 +568,84 @@ static void clip_apply_font(HWND hwnd)
     HWND list = GetDlgItem(hwnd, RBX_CLIP_LIST_ID);
     if (list)
         SendMessageW(list, LB_SETITEMHEIGHT, 0, (LPARAM)clip_row_height(hwnd));
+
+    /* The field row follows the font, so every font change lays the window out again. */
+    RECT rc;
+    GetClientRect(hwnd, &rc);
+    if (rc.right > 0 && rc.bottom > 0) {
+        clip_layout(hwnd, rc.right, rc.bottom);
+        InvalidateRect(hwnd, NULL, TRUE);
+    }
+}
+
+/* How wide `text` is in the clip font, so the label and the number box grow
+ * with it instead of cutting it off. */
+static int clip_text_width(HWND hwnd, const WCHAR *text)
+{
+    int w = 0;
+    HDC dc = GetDC(hwnd);
+    if (!dc)
+        return 0;
+    HFONT old_font = s_clip_font ? (HFONT)SelectObject(dc, s_clip_font) : NULL;
+    SIZE sz;
+    if (GetTextExtentPoint32W(dc, text, (int)wcslen(text), &sz))
+        w = sz.cx;
+    if (old_font)
+        SelectObject(dc, old_font);
+    ReleaseDC(hwnd, dc);
+    return w;
 }
 
 static void clip_layout(HWND hwnd, int width, int height)
 {
     double ws = rbx_window_scale(hwnd);
     int pad = SCW(ws, 6);
-    int edge_pad = SCW(ws, 2);
-    if (edge_pad < 2)
-        edge_pad = 2;
-    int row_h = SCW(ws, 30);
-    if (row_h < 24)
-        row_h = 24;
-    int lbl_w = SCW(ws, 34);
-    int max_w = SCW(ws, 56);
+    int margin = SCW(ws, 5);
+    if (margin < 3)
+        margin = 3;
+    int min_row = SCW(ws, 30);
+    if (min_row < 24)
+        min_row = 24;
+    /* The fields grow with the clip font: one line of it with a margin above and
+     * below, the line in the middle (R1.24). */
+    int line_h = rbx_font_line_height(hwnd, s_clip_font);
+    int row_h = rbx_calc_field_row(line_h, margin, min_row);
+    int text_margin = SCW(ws, 4);
+    int lbl_w = clip_text_width(hwnd, L"Max:") + SCW(ws, 2);
+    if (lbl_w < SCW(ws, 34))
+        lbl_w = SCW(ws, 34);
+    int spin_w = SCW(ws, 17);
+    int num_w = clip_text_width(hwnd, L"00") + text_margin * 2 + SCW(ws, 4); /* the maximum has two digits */
+    if (num_w < SCW(ws, 40))
+        num_w = SCW(ws, 40);
+    int max_w = num_w + spin_w;
 
-    int search_w = width - pad * 4 - lbl_w - max_w - edge_pad * 2;
+    int search_w = width - pad * 2 - pad - lbl_w - pad / 2 - max_w;
     if (search_w < SCW(ws, 40))
         search_w = SCW(ws, 40);
 
-    HWND search = GetDlgItem(hwnd, RBX_CLIP_SEARCH_ID);
-    if (search)
-        MoveWindow(search, pad + edge_pad, pad + edge_pad, search_w, row_h - edge_pad * 2, TRUE);
+    SetRect(&s_clip_search_field, pad, pad, pad + search_w, pad + row_h);
+    RECT inner = s_clip_search_field;
+    InflateRect(&inner, -1, -1);
+    rbx_place_field_edit(GetDlgItem(hwnd, RBX_CLIP_SEARCH_ID), &inner, line_h, text_margin);
 
-    int max_lbl_x = pad * 2 + search_w + edge_pad * 2;
+    int max_lbl_x = s_clip_search_field.right + pad;
     HWND lbl = GetDlgItem(hwnd, RBX_CLIP_LABEL_ID);
     if (lbl)
         MoveWindow(lbl, max_lbl_x, pad, lbl_w, row_h, TRUE);
 
-    HWND max_edit = GetDlgItem(hwnd, RBX_CLIP_MAX_ID);
-    if (max_edit)
-        MoveWindow(max_edit, max_lbl_x + lbl_w + pad / 2, pad + edge_pad, max_w, row_h - edge_pad * 2, TRUE);
-
+    int max_x = max_lbl_x + lbl_w + pad / 2;
+    SetRect(&s_clip_max_field, max_x, pad, max_x + max_w, pad + row_h);
+    inner = s_clip_max_field;
+    InflateRect(&inner, -1, -1);
+    /* The spin is placed here rather than by UDS_ALIGNRIGHT, which would make it
+     * as short as its one-line buddy: it takes the field's full height. */
     HWND spin = GetDlgItem(hwnd, RBX_CLIP_SPIN_ID);
-    if (spin && max_edit)
-        SendMessageW(spin, UDM_SETBUDDY, (WPARAM)max_edit, 0);
+    if (spin) {
+        MoveWindow(spin, inner.right - spin_w, inner.top, spin_w, inner.bottom - inner.top, TRUE);
+        inner.right -= spin_w;
+    }
+    rbx_place_field_edit(GetDlgItem(hwnd, RBX_CLIP_MAX_ID), &inner, line_h, text_margin);
 
     HWND list = GetDlgItem(hwnd, RBX_CLIP_LIST_ID);
     if (list) {
@@ -872,7 +921,7 @@ LRESULT CALLBACK clip_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_par
                         0, 0, 0, 0, hwnd, (HMENU)RBX_CLIP_LIST_ID, instance, NULL);
 
         HWND spin = CreateWindowExW(0, UPDOWN_CLASSW, NULL,
-                                    WS_CHILD | WS_VISIBLE | UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_ARROWKEYS |
+                                    WS_CHILD | WS_VISIBLE | UDS_SETBUDDYINT | UDS_ARROWKEYS |
                                         UDS_NOTHOUSANDS,
                                     0, 0, 0, 0, hwnd, (HMENU)RBX_CLIP_SPIN_ID, instance, NULL);
         if (spin) {
@@ -1015,30 +1064,24 @@ LRESULT CALLBACK clip_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_par
         rbx_document_paint_background_for(hwnd, (HDC)w_param, RBX_DOC_PAGE_CLIP);
         const RbxUiPalette *dpal = rbx_ui_doc_palette();
         HDC dc = (HDC)w_param;
+        /* The fields: the field colour behind the one-line edits and a line
+         * around it, the accent's while the field has the focus (R1.24). */
         HWND focus = GetFocus();
-        HWND search = GetDlgItem(hwnd, RBX_CLIP_SEARCH_ID);
-        if (search) {
-            RECT sr;
-            GetWindowRect(search, &sr);
-            MapWindowPoints(NULL, hwnd, (POINT *)&sr, 2);
-            InflateRect(&sr, 1, 1);
-            HBRUSH sb = rbx_cached_solid_brush((focus == search) ? dpal->accent2 : dpal->line_strong);
-            if (sb)
-                FrameRect(dc, &sr, sb);
-        }
         HWND max_e = GetDlgItem(hwnd, RBX_CLIP_MAX_ID);
         HWND spin = GetDlgItem(hwnd, RBX_CLIP_SPIN_ID);
-        if (max_e && spin) {
-            RECT mr, sp_r, ur;
-            GetWindowRect(max_e, &mr);
-            GetWindowRect(spin, &sp_r);
-            UnionRect(&ur, &mr, &sp_r);
-            MapWindowPoints(NULL, hwnd, (POINT *)&ur, 2);
-            InflateRect(&ur, 1, 1);
-            HBRUSH mb = rbx_cached_solid_brush((focus == max_e || focus == spin) ? dpal->accent2 : dpal->line_strong);
-            if (mb)
-                FrameRect(dc, &ur, mb);
+        BOOL search_on = (focus && focus == GetDlgItem(hwnd, RBX_CLIP_SEARCH_ID));
+        BOOL max_on = (focus && (focus == max_e || focus == spin));
+        HBRUSH fill = rbx_cached_solid_brush(rbx_document_field_colors_for(RBX_DOC_PAGE_CLIP).bg);
+        HBRUSH line = rbx_cached_solid_brush(dpal->line_strong);
+        HBRUSH ring = rbx_cached_solid_brush(dpal->accent2);
+        if (fill) {
+            FillRect(dc, &s_clip_search_field, fill);
+            FillRect(dc, &s_clip_max_field, fill);
         }
+        if (search_on ? ring : line)
+            FrameRect(dc, &s_clip_search_field, search_on ? ring : line);
+        if (max_on ? ring : line)
+            FrameRect(dc, &s_clip_max_field, max_on ? ring : line);
         return 1;
     }
 

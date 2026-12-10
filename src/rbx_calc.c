@@ -1,4 +1,5 @@
 #include "rbx_calc.h"
+#include <wctype.h> /* towlower, iswspace: the taskbox filter */
 
 #define RBX_CLOCK_TEXT_CCH 25 /* "2026. 11. 23.(Tue) 13:24" plus terminator */
 
@@ -555,4 +556,104 @@ int rbx_calc_hp_mode_value(const wchar_t *const *values, int count, int on)
         found = i;
     }
     return found;
+}
+
+/* Is `word` (length n) inside `text`, case ignored? Pure towlower, so the host
+ * test sees what the program does; Hangul has no case and compares as is. */
+static int calc_contains_nocase(const wchar_t *text, const wchar_t *word, size_t n)
+{
+    if (n == 0)
+        return 1;
+    for (; *text; ++text) {
+        size_t i = 0;
+        while (i < n && text[i] && towlower((wint_t)text[i]) == towlower((wint_t)word[i]))
+            ++i;
+        if (i == n)
+            return 1;
+    }
+    return 0;
+}
+
+int rbx_calc_filter_match(const wchar_t *query, const wchar_t *const *fields, int count)
+{
+    if (!query)
+        return 1;
+    const wchar_t *p = query;
+    for (;;) {
+        while (*p && iswspace((wint_t)*p))
+            ++p;
+        if (!*p)
+            return 1;
+        const wchar_t *word = p;
+        while (*p && !iswspace((wint_t)*p))
+            ++p;
+        size_t n = (size_t)(p - word);
+        int found = 0;
+        for (int i = 0; fields && i < count && !found; ++i) {
+            if (fields[i] && calc_contains_nocase(fields[i], word, n))
+                found = 1;
+        }
+        if (!found)
+            return 0;
+    }
+}
+
+int rbx_calc_filter_step(const int *cells, int count, int current, int step)
+{
+    if (!cells || count <= 0)
+        return current;
+    int at = -1;
+    for (int i = 0; i < count; ++i) {
+        if (cells[i] == current) {
+            at = i;
+            break;
+        }
+    }
+    if (at >= 0) {
+        if (step > 0)
+            return cells[(at + 1) % count];
+        if (step < 0)
+            return cells[(at + count - 1) % count];
+        return current;
+    }
+    if (step < 0) {
+        for (int i = count - 1; i >= 0; --i) {
+            if (cells[i] < current)
+                return cells[i];
+        }
+        return cells[count - 1];
+    }
+    for (int i = 0; i < count; ++i) {
+        if (cells[i] > current)
+            return cells[i];
+    }
+    return cells[0];
+}
+
+int rbx_calc_field_line(int field_h, int line_h, int *out_h)
+{
+    if (field_h < 0)
+        field_h = 0;
+    if (line_h <= 0 || line_h >= field_h) {
+        if (out_h)
+            *out_h = field_h;
+        return 0;
+    }
+    if (out_h)
+        *out_h = line_h;
+    return (field_h - line_h) / 2;
+}
+
+int rbx_calc_field_row(int line_h, int margin, int min_h)
+{
+    int h = line_h + margin * 2;
+    return (h < min_h) ? min_h : h;
+}
+
+int rbx_calc_head_search(int avail, int min_w, int full_w, int *out_w)
+{
+    int own_row = (avail < min_w);
+    if (out_w)
+        *out_w = own_row ? full_w : avail;
+    return own_row;
 }

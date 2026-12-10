@@ -1018,6 +1018,39 @@ int rbx_measure_edit_height(HWND edit_wnd, HFONT font, double scale)
     return edit_height;
 }
 
+/* The height of one line of `font` as an edit draws it (tmHeight); 0 when it
+ * cannot be measured. */
+int rbx_font_line_height(HWND wnd, HFONT font)
+{
+    int h = 0;
+    HDC hdc = GetDC(wnd);
+    if (!hdc)
+        return 0;
+    HFONT old_font = font ? (HFONT)SelectObject(hdc, font) : NULL;
+    TEXTMETRICW tm;
+    if (GetTextMetricsW(hdc, &tm))
+        h = tm.tmHeight;
+    if (old_font)
+        SelectObject(hdc, old_font);
+    ReleaseDC(wnd, hdc);
+    return h;
+}
+
+/* A field (R1.24): the parent paints the frame and the field colour, and the
+ * single-line edit is one line tall in the middle of `inner` (the field less
+ * its frame), because an edit draws its text at its own top whatever its
+ * height. `margin_x` keeps the text off the frame at the sides. */
+void rbx_place_field_edit(HWND edit, const RECT *inner, int line_h, int margin_x)
+{
+    if (!edit || !inner)
+        return;
+    int w = inner->right - inner->left;
+    int edit_h = 0;
+    int off = rbx_calc_field_line(inner->bottom - inner->top, line_h, &edit_h);
+    MoveWindow(edit, inner->left, inner->top + off, (w > 0) ? w : 0, edit_h, TRUE);
+    SendMessageW(edit, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, MAKELONG(margin_x, margin_x));
+}
+
 void rbx_theme_settle_later(void)
 {
     if (rbx_g_floater_wnd && IsWindow(rbx_g_floater_wnd))
@@ -1240,6 +1273,8 @@ void rbx_update_status_clock(void)
         return;
     if (GetTickCount64() - rbx_g_edit_msg_tick < RBX_STATUS_CLOCK_IDLE_MS)
         return;
+    if (rbx_g_taskbox_filter_on)
+        return; /* the line is the query being typed (R1.23) */
 
     SYSTEMTIME st;
     GetLocalTime(&st);

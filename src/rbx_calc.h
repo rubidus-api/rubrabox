@@ -176,4 +176,30 @@ int rbx_calc_format_clock(wchar_t *out, int cch, int year, int month, int day, i
  * index of the one match, or -1 when there is none or more than one. */
 int rbx_calc_hp_mode_value(const wchar_t *const *values, int count, int on);
 
+/* The taskbox filter (R1.23), the Notes search's rule (R1.11): spaces split the
+ * query into words, and the item matches when every word is somewhere in one
+ * of its fields (a window's title and exe name, a shortcut's name), case
+ * ignored. An empty query matches everything; NULL fields are skipped. */
+int rbx_calc_filter_match(const wchar_t *query, const wchar_t *const *fields, int count);
+/* The matches' cells in cell order: the match `step` (+1 or -1) away from
+ * `current`, wrapping at the ends. From a cell that is no match, the first
+ * match after it (+1) or before it (-1); step 0 keeps a match and from
+ * anything else takes the next. With no matches, `current`. */
+int rbx_calc_filter_step(const int *cells, int count, int current, int step);
+
+/* A single-line edit draws its text at its own top, so a field taller than one
+ * line is a frame the parent paints with the edit sized to one line inside it
+ * (R1.24). The line's top offset within a field of `field_h`; `*out_h` gets the
+ * edit's height: `line_h`, or the whole field when the line does not fit or is
+ * unknown (0). An odd leftover pixel goes below. */
+int rbx_calc_field_line(int field_h, int line_h, int *out_h);
+/* The field row for a font whose line is `line_h`: a `margin` above and below,
+ * never under `min_h`. */
+int rbx_calc_field_row(int line_h, int margin, int min_h);
+/* A search box at the end of a row of buttons (R1.25): `avail` is what the
+ * buttons leave of the row, `min_w` the least it may have (its hint text),
+ * `full_w` a whole row. Returns 0 and `*out_w` = `avail` when it stays in the
+ * row, or 1 and `*out_w` = `full_w` when it takes a row of its own below. */
+int rbx_calc_head_search(int avail, int min_w, int full_w, int *out_w);
+
 #endif /* RBX_CALC_H */

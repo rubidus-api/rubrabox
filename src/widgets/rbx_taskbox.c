@@ -257,6 +257,8 @@ void hide_taskbox(HWND hwnd)
      * does - and closing it is what sends anything it was holding back. */
     rbx_tabbox_close();
     rbx_avbox_close();
+    /* A filter does not outlive the box it filters (R1.23). */
+    rbx_taskbox_filter_end();
     /* The hover-check timer must die on every hide path, not only its own collapse. */
     KillTimer(hwnd, RBX_TIMER_HOVER_CHECK);
     s_hover_outside_ticks = 0;
@@ -442,6 +444,9 @@ void activate_toolbar_item(int index)
 {
     if (index < 0)
         return;
+    /* A button or a shortcut chosen is the end of a search (R1.23): a list or
+     * a window opening over a live filter would lose its keys to it. */
+    rbx_taskbox_filter_end();
 
     /* The buttons that carry a list are answered here rather than as three more
      * cases below, because that is what this went wrong as: an empty case label
@@ -552,6 +557,7 @@ void activate_taskbar_item(int index)
 {
     if (index < 0 || index >= rbx_g_window_count)
         return;
+    rbx_taskbox_filter_end();
     HWND target = rbx_g_window_items[index].hwnd;
 
     /* Going to a window means leaving the dashboard: collapse first, then
@@ -578,9 +584,17 @@ void activate_taskbar_item(int index)
     }
 }
 
+static void taskbox_filter_show_line(void);
+
 void update_focus_message(int override_type, int override_index)
 {
     if (override_type == -1 && override_index == -1) {
+        return;
+    }
+    /* While a filter is typed, the line is the query: a hover or a step
+     * saying a title would wipe what the reader is typing. */
+    if (rbx_g_taskbox_filter_on) {
+        taskbox_filter_show_line();
         return;
     }
 
@@ -875,6 +889,212 @@ static LRESULT taskbox_controller_on_paint(HWND hwnd)
     EndPaint(hwnd, &ps);
     return 0;
 }
+/* ------------------------------------------------------------ the filter
+ *
+ * R1.23 (owner, 2026-12-06): `/` or Ctrl+F, then type. The query is matched as
+ * the Notes search is (rbx_calc_filter_match): windows by title and exe name,
+ * shortcuts by name. Nothing moves - the cells that do not match are dimmed
+ * where they are, so the badges and the box keep their places. While it is on,
+ * every key is the filter's first: letters type (the bare-letter grid keys
+ * would otherwise take them), Space separates words, the arrows and Tab step
+ * between the matches, Enter runs the focused one, Backspace takes a letter
+ * back, and Esc ends it - the next Esc folds the taskbox as always. */
+
+BOOL rbx_taskbox_filter_item_matches(int type, int index)
+{
+    if (!rbx_g_taskbox_filter_on)
+        return TRUE;
+    if (type == 0) {
+        if (index < 0 || index >= rbx_g_window_count)
+            return FALSE;
+        const wchar_t *fields[2] = {rbx_g_window_items[index].title, rbx_g_window_items[index].process_name};
+        return rbx_calc_filter_match(rbx_g_taskbox_filter, fields, 2) ? TRUE : FALSE;
+    }
+    if (type == 1 && index >= RBX_SHORTCUT_BUTTON_ID(0) && index < RBX_SHORTCUT_BUTTON_ID(rbx_g_shortcut_count)) {
+        const wchar_t *fields[1] = {rbx_g_shortcuts[index - RBX_SHORTCUT_BUTTON_ID(0)].name};
+        return rbx_calc_filter_match(rbx_g_taskbox_filter, fields, 1) ? TRUE : FALSE;
+    }
+    return FALSE;
+}
+
+/* The matching cells in cell order, which is reading order on the grid. */
+static int taskbox_filter_cells(const RbxGrid *grid, int *cells, int cap)
+{
+    int count = 0;
+    for (int cell = 0; cell < grid->cells && count < cap; ++cell) {
+        int type = -1, index = -1;
+        if (rbx_calc_grid_item(grid, cell, &type, &index) && rbx_taskbox_filter_item_matches(type, index))
+            cells[count++] = cell;
+    }
+    return count;
+}
+
+static void taskbox_filter_grid(RbxGrid *grid)
+{
+    RECT rc_toolbar = {0};
+    if (rbx_g_toolbar_wnd)
+        GetClientRect(rbx_g_toolbar_wnd, &rc_toolbar);
+    rbx_toolbar_grid(rc_toolbar.right, rc_toolbar.bottom, taskbox_toolbar_icon_size(), grid);
+}
+
+static void taskbox_filter_show_line(void)
+{
+    if (!rbx_g_edit_msg_wnd)
+        return;
+    int matches = 0;
+    for (int i = 0; i < rbx_g_window_count; ++i)
+        matches += rbx_taskbox_filter_item_matches(0, i) ? 1 : 0;
+    for (int i = 0; i < rbx_toolbar_grid_shortcuts(); ++i)
+        matches += rbx_taskbox_filter_item_matches(1, RBX_SHORTCUT_BUTTON_ID(i)) ? 1 : 0;
+    WCHAR line[RBX_TASKBOX_FILTER_CCH + 96];
+    if (FAILED(rbx_wsprintf(line, RBX_ARRAYSIZE(line), L"/%ls  |  %d %ls  |  Enter: open  Esc: clear",
+                            rbx_g_taskbox_filter, matches, matches == 1 ? L"match" : L"matches")))
+        return;
+    append_message(line);
+}
+
+/* The focus moves `step` matches on, or (step 0) to the first match - a
+ * changed query always starts from the top - and the outline follows a
+ * window as the arrows' does. */
+static void taskbox_filter_move(int step)
+{
+    RbxGrid grid;
+    taskbox_filter_grid(&grid);
+    int cells[RBX_MAX_WINDOW_ITEMS + RBX_MAX_SHORTCUTS];
+    int count = taskbox_filter_cells(&grid, cells, (int)RBX_ARRAYSIZE(cells));
+    if (count > 0) {
+        int current = (step == 0) ? -1 : rbx_calc_grid_cell(&grid, rbx_taskbox_focus.area, rbx_taskbox_focus.index);
+        int cell = rbx_calc_filter_step(cells, count, current, step);
+        int type = -1, index = -1;
+        if (rbx_calc_grid_item(&grid, cell, &type, &index)) {
+            rbx_taskbox_focus.area = type;
+            rbx_taskbox_focus.index = index;
+        }
+        if (rbx_taskbox_focus.area == 0 && rbx_taskbox_focus.index >= 0 &&
+            rbx_taskbox_focus.index < rbx_g_window_count)
+            rbx_hilite_show(rbx_g_window_items[rbx_taskbox_focus.index].hwnd);
+        else
+            rbx_hilite_hide();
+    } else {
+        rbx_hilite_hide();
+    }
+    taskbox_filter_show_line();
+    if (rbx_g_toolbar_wnd)
+        InvalidateRect(rbx_g_toolbar_wnd, NULL, FALSE);
+}
+
+static void taskbox_filter_begin(void)
+{
+    rbx_tabbox_close();
+    /* No IME while the query is typed: in Hangul mode the keys would come as
+     * VK_PROCESSKEY and nothing would be typed. Latin letters are what the
+     * exe names are spelt in; the context comes back when the filter ends. */
+    if (rbx_g_taskbox_wnd)
+        ImmAssociateContextEx(rbx_g_taskbox_wnd, NULL, 0);
+    rbx_g_taskbox_filter_on = TRUE;
+    rbx_g_taskbox_filter[0] = L'\0';
+    taskbox_filter_move(0);
+}
+
+void rbx_taskbox_filter_end(void)
+{
+    if (!rbx_g_taskbox_filter_on)
+        return;
+    rbx_g_taskbox_filter_on = FALSE;
+    rbx_g_taskbox_filter[0] = L'\0';
+    if (rbx_g_taskbox_wnd)
+        ImmAssociateContextEx(rbx_g_taskbox_wnd, NULL, IACE_DEFAULT);
+    rbx_hilite_hide();
+    if (rbx_g_toolbar_wnd)
+        InvalidateRect(rbx_g_toolbar_wnd, NULL, FALSE);
+    update_focus_message(-2, -2);
+}
+
+/* A key while the filter is on. FALSE leaves it to the taskbox: Alt's moves,
+ * Ctrl's chords other than the filter's own, the function keys. */
+static BOOL taskbox_filter_key(WPARAM w_param, LPARAM l_param)
+{
+    BOOL is_ctrl = (GetKeyState(VK_CONTROL) < 0);
+    BOOL is_alt = (GetKeyState(VK_MENU) < 0);
+    BOOL is_shift = (GetKeyState(VK_SHIFT) < 0);
+    size_t len = wcslen(rbx_g_taskbox_filter);
+
+    if (is_alt)
+        return FALSE;
+    if (is_ctrl) {
+        if (w_param == 'F')
+            return TRUE; /* already on */
+        if (w_param == VK_BACK) {
+            rbx_g_taskbox_filter[0] = L'\0';
+            taskbox_filter_move(0);
+            return TRUE;
+        }
+        return FALSE;
+    }
+    if (w_param >= VK_F1 && w_param <= VK_F24)
+        return FALSE;
+
+    switch (w_param) {
+    case VK_SHIFT:
+    case VK_CONTROL:
+    case VK_MENU:
+    case VK_LWIN:
+    case VK_RWIN:
+    case VK_CAPITAL:
+        return FALSE;
+    case VK_ESCAPE:
+        rbx_taskbox_filter_end();
+        return TRUE;
+    case VK_BACK:
+        if (len == 0) {
+            rbx_taskbox_filter_end();
+        } else {
+            rbx_g_taskbox_filter[len - 1] = L'\0';
+            taskbox_filter_move(0);
+        }
+        return TRUE;
+    case VK_LEFT:
+    case VK_UP:
+        taskbox_filter_move(-1);
+        return TRUE;
+    case VK_RIGHT:
+    case VK_DOWN:
+        taskbox_filter_move(1);
+        return TRUE;
+    case VK_TAB:
+        taskbox_filter_move(is_shift ? -1 : 1);
+        return TRUE;
+    case VK_RETURN: {
+        int area = rbx_taskbox_focus.area, index = rbx_taskbox_focus.index;
+        if (!rbx_taskbox_filter_item_matches(area, index))
+            return TRUE; /* nothing matches: nothing to open */
+        rbx_taskbox_filter_end();
+        if (area == 0)
+            activate_taskbar_item(index);
+        else
+            activate_toolbar_item(index);
+        return TRUE;
+    }
+    default:
+        break;
+    }
+
+    /* A character, as the keyboard layout spells it: keys reach the taskbox
+     * as WM_SYSKEYDOWN when it is active without the focus, and then no
+     * WM_CHAR follows, so the letter is read from the key here. */
+    BYTE state[256];
+    WCHAR chars[4];
+    if (!GetKeyboardState(state))
+        return TRUE;
+    int n = ToUnicode((UINT)w_param, (UINT)((l_param >> 16) & 0xFF), state, chars, (int)RBX_ARRAYSIZE(chars), 0);
+    if (n == 1 && iswprint(chars[0]) && len + 1 < RBX_ARRAYSIZE(rbx_g_taskbox_filter)) {
+        rbx_g_taskbox_filter[len] = chars[0];
+        rbx_g_taskbox_filter[len + 1] = L'\0';
+        taskbox_filter_move(0);
+    }
+    return TRUE; /* typed or not, a key in the filter is not a grid key */
+}
+
 /* A bound taskbox function, by the name the settings file and `bind` use. */
 /* A key that stands for a button: the focus moves there and the button runs.
  *
@@ -901,7 +1121,11 @@ static BOOL taskbox_run_key_action(HWND hwnd, int action)
     if (!action || !rbx_key_action_info(action, &info))
         return FALSE;
 
-    if (wcscmp(info.name, L"settingslist") == 0) {
+    if (wcscmp(info.name, L"filter") != 0)
+        rbx_taskbox_filter_end(); /* another function: the search is over */
+    if (wcscmp(info.name, L"filter") == 0) {
+        taskbox_filter_begin();
+    } else if (wcscmp(info.name, L"settingslist") == 0) {
         taskbox_choose_toolbar_button(RBX_TOOL_ICON_SETTINGS);
     } else if (wcscmp(info.name, L"optionsmenu") == 0) {
         taskbox_choose_toolbar_button(RBX_TOOL_ICON_MENU);
@@ -937,6 +1161,13 @@ static LRESULT taskbox_controller_on_keydown(HWND hwnd, UINT msg, WPARAM w_param
      * be about a place the reader is no longer looking. */
     rbx_keyboard_mode_begin();
     taskbox_sync_badge_peek();
+
+    /* The filter takes every key it wants before anything else may: before
+     * the tab box's jump letters, the badges, the key table and WASD. */
+    if (rbx_g_taskbox_filter_on && rbx_tabbox_is_open())
+        rbx_taskbox_filter_end(); /* a list opened by the pointer: its keys are its own */
+    if (rbx_g_taskbox_filter_on && taskbox_filter_key(w_param, l_param))
+        return 0;
 
     /* The tab box has no focus of its own - it must not steal the keyboard on
      * a hover - so its keys are offered here first, before anything else can

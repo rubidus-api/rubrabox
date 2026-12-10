@@ -127,6 +127,11 @@ int rbx_menu_build_rows(RbxMenuRow *rows, int max_rows);
 void activate_taskbar_item(int index);
 void update_focus_message(int override_type, int override_index);
 void reset_taskbox_focus(void);
+/* R1.23: TRUE when no filter is on, or the item (type 0 a window, type 1 a
+ * shortcut's button id) matches it. The grid's own buttons never match. */
+BOOL rbx_taskbox_filter_item_matches(int type, int index);
+/* Ends a filter that is on: the cells light again and the line says the focus. */
+void rbx_taskbox_filter_end(void);
 /* What is on the grid changed - the grouped layout was switched: bring the
  * focus back onto an item if it was left on one that is gone, size the window
  * for the new number of rows, repaint. */

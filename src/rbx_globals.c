@@ -87,6 +87,8 @@ BOOL rbx_g_in_sizemove = FALSE;
 POINT rbx_g_last_mouse_pos = {-1, -1};
 BOOL rbx_g_keyboard_mode = FALSE;
 BOOL rbx_g_badge_mod_peek = FALSE;
+BOOL rbx_g_taskbox_filter_on = FALSE;
+WCHAR rbx_g_taskbox_filter[RBX_TASKBOX_FILTER_CCH];
 BOOL rbx_g_status_is_welcome = FALSE;
 BOOL rbx_g_hover_check_armed = TRUE;
 BOOL rbx_g_floater_show_stats = TRUE;

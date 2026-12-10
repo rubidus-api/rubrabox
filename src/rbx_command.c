@@ -381,6 +381,8 @@ static const WCHAR *const cmd_key_taskbox[] = {
     L"                     dashboard folds back into the floater",
     L"  Enter  F2          the focused icon's menu",
     L"  Shift+0-9, A-Z     straight to the icon with that label",
+    L"  /   Ctrl+F         filter by name: type, arrows or Tab between the",
+    L"                     matches, Enter opens one, Esc ends the filter",
     L"  C   Ctrl+E         the command box",
     L"  N   Ctrl+N         the note list      Ctrl+L      the clipboard",
     L"  Esc                hide it, and re-read the shortcuts folder",

@@ -66,6 +66,7 @@ are English, or Korean with **Day and Month Names** in the settings window.
 | Arrows or `WASD` | Move between icons. |
 | `Shift` + `0`-`9` | The window with that badge (`S0`-`S9`). |
 | `Shift` + `A`-`Z` | The shortcut with that badge (`SA`-`SZ`). |
+| `/` or `Ctrl` + `F`, then type | Filters by name: what does not match is dimmed. Arrows or `Tab` step between the matches, `Enter` opens one, `Esc` ends the filter. |
 | Drag a border | Changes the grid; it snaps to whole columns. |
 | `Ctrl` + wheel, `Ctrl` + `+` / `-` | Icon and text size. |
 | `Alt` + wheel, `Alt` + `+` / `-` | Opacity. |

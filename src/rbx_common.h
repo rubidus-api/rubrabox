@@ -89,7 +89,7 @@
  * the build scripts; the stamp is the moment the exe was built. Fallbacks
  * cover an IDE or ad-hoc compile that passes neither. */
 #ifndef RBX_VERSION_W
-#define RBX_VERSION_W L"v1.0.1"
+#define RBX_VERSION_W L"v1.0.2"
 #endif
 #ifndef RBX_BUILD_STAMP_W
 #define RBX_BUILD_STAMP_W L"unknown"

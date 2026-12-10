@@ -261,6 +261,8 @@ void append_message(const WCHAR *msg);
 void rbx_update_status_clock(void);
 void draw_outlined_text(HDC hdc, const WCHAR *text, int len, RECT *rc, UINT format, COLORREF text_color, COLORREF outline_color);
 int rbx_measure_edit_height(HWND edit_wnd, HFONT font, double scale);
+int rbx_font_line_height(HWND wnd, HFONT font);
+void rbx_place_field_edit(HWND edit, const RECT *inner, int line_h, int margin_x);
 LRESULT rbx_on_ctlcolor_edit(HDC hdc);
 typedef struct RbxDocumentColors {
     COLORREF bg;

@@ -1,13 +1,13 @@
-**한국어** | [English](README.md) — **RubraBox v1.0.1** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-ko-html.zip)
+**한국어** | [English](README.md) — **RubraBox v1.0.2** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-ko-html.zip)
 
 # RubraBox
 
 **윈도우 11**용으로, 떠 있는 시계를 누르면 작업 전환기 · 실행기 · 제어판이 펼쳐지는 프로그램입니다.
-순수 C 와 Win32 API 로 작성한 약 760 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
+순수 C 와 Win32 API 로 작성한 약 770 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
 
-**v1.0.1** — 빌드 2026-12-01
+**v1.0.2** — 빌드 2026-12-11
 
-[홈페이지](https://rubidus-api.github.io/rubrabox/ko.html) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/) · [User manual](https://rubidus-api.github.io/rubrabox/en/)
+[홈페이지](https://rubidus-api.github.io/rubrabox/ko/) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/manual/) · [User manual](https://rubidus-api.github.io/rubrabox/en/manual/)
 
 <img src="https://rubidus-api.github.io/rubrabox/screenshots/taskbox.png" alt="태스크박스: 실행 중인 창과 단축 아이콘이 아이콘으로 놓이고, 버튼 열 개가 오른쪽 아래 구석에서 끝나며, 맨 위에 상태 표시줄이 있다" width="480">
 
@@ -25,7 +25,7 @@
 
 ## 내려받기와 설치
 
-**[rubrabox.exe 내려받기 — v1.0.1, 760 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
+**[rubrabox.exe 내려받기 — v1.0.2, 770 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
 
 윈도우 11 이상, 64비트에서 돕니다. 설치 과정이 없으니 `rubrabox.exe` 를 아무 곳에나 두고 실행하면
 됩니다. 서명이 없는 파일이라 릴리스마다 SHA-256 을 적어 둡니다. PowerShell 에서
@@ -54,7 +54,7 @@
 - **직접 쓰는 시계 서식**: 플로터의 두 줄이 `strftime` 코드를 받고, 옆에 CPU · 온도 · GPU · 메모리 ·
   배터리 막대가 있습니다.
 
-기능, 키, 설정은 [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/)에 모두 있습니다.
+기능, 키, 설정은 [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/manual/)에 모두 있습니다.
 
 ## 하지 않는 것
 
@@ -71,9 +71,9 @@
 
 ## 문서
 
-- 스크린샷이 있는 [홈페이지](https://rubidus-api.github.io/rubrabox/ko.html).
-- 사용 설명서: [웹(한국어)](https://rubidus-api.github.io/rubrabox/ko/) ·
-  [웹(영어)](https://rubidus-api.github.io/rubrabox/en/). PDF 와 오프라인 HTML 판은 릴리스마다
+- 스크린샷이 있는 [홈페이지](https://rubidus-api.github.io/rubrabox/ko/).
+- 사용 설명서: [웹(한국어)](https://rubidus-api.github.io/rubrabox/ko/manual/) ·
+  [웹(영어)](https://rubidus-api.github.io/rubrabox/en/manual/). PDF 와 오프라인 HTML 판은 릴리스마다
   첨부합니다.
 - 릴리스 기록은 [CHANGELOG.md](CHANGELOG.md).
 
@@ -86,7 +86,7 @@ make CROSS=x86_64-w64-mingw32- OUT=build release    # 리눅스나 macOS 에서
 build.bat release                                    # MSYS2 를 설치한 윈도우에서
 ```
 
-툴체인 준비와 릴리스 절차는 [설명서](https://rubidus-api.github.io/rubrabox/ko/reference-build.html)에
+툴체인 준비와 릴리스 절차는 [설명서](https://rubidus-api.github.io/rubrabox/ko/manual/reference-build.html)에
 있습니다.
 
 ## 라이선스

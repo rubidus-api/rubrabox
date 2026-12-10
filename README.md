@@ -1,14 +1,14 @@
-[한국어](README.ko.md) | **English** — **RubraBox v1.0.1** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.1/rubrabox-manual-1.0.1-ko-html.zip)
+[한국어](README.ko.md) | **English** — **RubraBox v1.0.2** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-ko-html.zip)
 
 # RubraBox
 
 A floating clock that opens into a task switcher, launcher and control panel
-for **Windows 11**: one portable executable of about 760 KB, written in pure C
+for **Windows 11**: one portable executable of about 770 KB, written in pure C
 against the Win32 API, with no installer and no runtime.
 
-**v1.0.1** — built 2026-12-01
+**v1.0.2** — built 2026-12-11
 
-[Homepage](https://rubidus-api.github.io/rubrabox/) · [User manual](https://rubidus-api.github.io/rubrabox/en/) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/)
+[Homepage](https://rubidus-api.github.io/rubrabox/en/) · [User manual](https://rubidus-api.github.io/rubrabox/en/manual/) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/manual/)
 
 <img src="https://rubidus-api.github.io/rubrabox/screenshots/taskbox.png" alt="The taskbox: running windows and shortcuts as icons, the ten buttons ending in the bottom-right corner, and the status line across the top" width="480">
 
@@ -28,7 +28,7 @@ that floats wherever you park it, on any monitor or on the taskbar itself:
 
 ## Download and install
 
-**[Download rubrabox.exe — v1.0.1, 760 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [All releases](https://github.com/rubidus-api/rubrabox/releases)
+**[Download rubrabox.exe — v1.0.2, 770 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [All releases](https://github.com/rubidus-api/rubrabox/releases)
 
 Windows 11 or later, 64-bit. There is no installer: put `rubrabox.exe`
 anywhere and run it. The file is unsigned, so each release lists its SHA-256;
@@ -62,7 +62,7 @@ check it in PowerShell with `Get-FileHash .\rubrabox.exe -Algorithm SHA256`.
   temperature, GPU, memory and battery bars.
 
 Every feature, key and setting is described in the
-[user manual](https://rubidus-api.github.io/rubrabox/en/).
+[user manual](https://rubidus-api.github.io/rubrabox/en/manual/).
 
 ## What it does not do
 
@@ -82,9 +82,9 @@ monitors.
 
 ## Documentation
 
-- [Homepage](https://rubidus-api.github.io/rubrabox/), with screenshots.
-- User manual: [web (English)](https://rubidus-api.github.io/rubrabox/en/) ·
-  [web (Korean)](https://rubidus-api.github.io/rubrabox/ko/); PDF and offline
+- [Homepage](https://rubidus-api.github.io/rubrabox/en/), with screenshots.
+- User manual: [web (English)](https://rubidus-api.github.io/rubrabox/en/manual/) ·
+  [web (Korean)](https://rubidus-api.github.io/rubrabox/ko/manual/); PDF and offline
   HTML editions are attached to each release.
 - [CHANGELOG.md](CHANGELOG.md) for every release.
 
@@ -97,7 +97,7 @@ make CROSS=x86_64-w64-mingw32- OUT=build release    # from Linux or macOS
 build.bat release                                    # on Windows with MSYS2
 ```
 
-The [manual](https://rubidus-api.github.io/rubrabox/en/reference-build.html)
+The [manual](https://rubidus-api.github.io/rubrabox/en/manual/reference-build.html)
 has the toolchain setup and the release recipe.
 
 ## License

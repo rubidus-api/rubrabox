@@ -362,6 +362,28 @@ void rbx_toolbar_paint_shortcut_cell(HDC dc, int s_idx, const RECT *rc_item, int
     }
 }
 
+/* The taskbox filter's "no match" (R1.23): the cell as drawn, two thirds
+ * under the box's own colour, so it is still there but plainly not an answer.
+ * Only while a filter is on, so the 1x1 source is made per paint. */
+static void toolbar_dim_cell(HDC dc, const RECT *rc, COLORREF color)
+{
+    if (!dc || !rc || IsRectEmpty(rc))
+        return;
+    HDC src = CreateCompatibleDC(dc);
+    if (!src)
+        return;
+    HBITMAP bmp = CreateCompatibleBitmap(dc, 1, 1);
+    if (bmp) {
+        HGDIOBJ old = SelectObject(src, bmp);
+        SetPixelV(src, 0, 0, color);
+        BLENDFUNCTION blend = {AC_SRC_OVER, 0, 170, 0};
+        GdiAlphaBlend(dc, rc->left, rc->top, rc->right - rc->left, rc->bottom - rc->top, src, 0, 0, 1, 1, blend);
+        SelectObject(src, old);
+        DeleteObject(bmp);
+    }
+    DeleteDC(src);
+}
+
 static LRESULT toolbar_controller_on_paint(HWND hwnd, int hovered_type, int hovered_index, int pressed_type,
                                            int pressed_index, const RbxTaskboxDragState *drag_state,
                                            int *cached_icon_size)
@@ -576,6 +598,35 @@ static LRESULT toolbar_controller_on_paint(HWND hwnd, int hovered_type, int hove
                         WCHAR badge[8];
                         if (rbx_toolbar_builtin_badge_text(i, badge, RBX_ARRAYSIZE(badge)))
                             toolbar_draw_badge(mem_dc, &rc_item, badge, icon_size, flashing);
+                    }
+                }
+
+                /* R1.23: what the filter does not match is dimmed where it
+                 * stands - the windows and shortcuts that miss, and the
+                 * grid's own buttons, which the filter never looks at. */
+                if (rbx_g_taskbox_filter_on) {
+                    RECT rc_dim;
+                    for (int pos = 0; pos < rbx_g_window_count; pos++) {
+                        if (rbx_taskbox_filter_item_matches(0, visual_order[pos]))
+                            continue;
+                        get_toolbar_item_rect(0, pos, rc.right, rc.bottom, icon_size, &rc_dim);
+                        InflateRect(&rc_dim, SC(4), SC(4));
+                        toolbar_dim_cell(mem_dc, &rc_dim, bg_color);
+                    }
+                    for (int s_idx = 0; s_idx < rbx_toolbar_grid_shortcuts(); s_idx++) {
+                        int id = RBX_SHORTCUT_BUTTON_ID(s_idx);
+                        if (rbx_taskbox_filter_item_matches(1, id))
+                            continue;
+                        get_toolbar_item_rect(1, id, rc.right, rc.bottom, icon_size, &rc_dim);
+                        InflateRect(&rc_dim, SC(4), SC(4));
+                        toolbar_dim_cell(mem_dc, &rc_dim, bg_color);
+                    }
+                    for (int i = 0; i < total_buttons; i++) {
+                        get_toolbar_item_rect(1, i, rc.right, rc.bottom, icon_size, &rc_dim);
+                        if (IsRectEmpty(&rc_dim))
+                            continue;
+                        InflateRect(&rc_dim, SC(4), SC(4));
+                        toolbar_dim_cell(mem_dc, &rc_dim, bg_color);
                     }
                 }
 

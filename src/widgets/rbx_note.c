@@ -29,6 +29,7 @@
 #define RBX_NOTE_SEARCHBTN_ID 105
 #define RBX_NOTE_ARC_ID 106
 #define RBX_NOTE_SEARCH_ID 107
+#define RBX_NOTE_SEARCH_HINT L"words, all of them" /* its cue, and the least width it is given (R1.25) */
 #define RBX_NOTE_SEARCH_CCH 256
 #define RBX_NOTE_TIMER_SAVE 1
 #define RBX_NOTE_MSG_REFILL (WM_APP + 0) /* an editor closed; its row needs redrawing */
@@ -115,6 +116,9 @@ static BOOL s_notes_loaded = FALSE;
 static RbxNoteSort s_sort[RBX_NOTE_SECTION_COUNT];
 static int s_font_size = RBX_NOTE_FONT_DEFAULT;
 static HFONT s_list_font = NULL;
+/* The list window's search field (R1.24): the window paints it, the one-line edit
+ * sits in its middle. Set by note_list_layout, in client coordinates. */
+static RECT s_note_search_field;
 static HFONT s_list_date_font = NULL;
 static int s_visible_note_count = 0;
 static int s_pressed_row = -1;
@@ -2372,7 +2376,14 @@ static void note_list_layout(HWND hwnd, int width, int height)
     int min_h = SCW(ws, 30);
     if (row_h < min_h)
         row_h = min_h;
+    int margin = SCW(ws, 5);
+    if (margin < 3)
+        margin = 3;
+    int line_h = rbx_font_line_height(hwnd, s_list_font);
+    row_h = rbx_calc_field_row(line_h, margin, row_h);
     int x = pad;
+    int text_margin = SCW(ws, 4);
+    int list_top = pad + row_h + gap;
 
     HDC dc = GetDC(hwnd);
     HFONT old = (dc && s_list_font) ? (HFONT)SelectObject(dc, s_list_font) : NULL;
@@ -2382,11 +2393,27 @@ static void note_list_layout(HWND hwnd, int width, int height)
             continue;
         int w = row_h;
         if (s_head_ids[i] == RBX_NOTE_SEARCH_ID) {
-            w = width - pad - x - 1;
+            /* Beside the buttons while its hint fits there whole; else a row of
+             * its own under them, the window's whole width (R1.25), because a
+             * larger font widens the buttons and the window does not grow. */
+            SIZE hint = {0, 0};
+            if (dc)
+                GetTextExtentPoint32W(dc, RBX_NOTE_SEARCH_HINT, lstrlenW(RBX_NOTE_SEARCH_HINT), &hint);
+            int min_w = hint.cx + text_margin * 2 + 2;
+            int full_w = width - pad * 2;
+            int own_row = rbx_calc_head_search(width - pad - x, min_w, full_w, &w);
             if (w < SCW(ws, 40))
                 w = SCW(ws, 40);
-            /* inset a pixel: its one-pixel edge is drawn round it by the window */
-            MoveWindow(child, x + 1, pad + 1, w - 1, row_h - 2, TRUE);
+            int fx = own_row ? pad : x;
+            int fy = own_row ? pad + row_h + gap : pad;
+            if (own_row)
+                list_top = fy + row_h + gap;
+            /* The field is the window's to paint (its edge, the field colour);
+             * the edit is one line tall in the middle of it (R1.24). */
+            SetRect(&s_note_search_field, fx, fy, fx + w, fy + row_h);
+            RECT inner = s_note_search_field;
+            InflateRect(&inner, -1, -1);
+            rbx_place_field_edit(child, &inner, line_h, text_margin);
             continue;
         }
         if (s_head_ids[i] != RBX_NOTE_CHECKALL_ID && dc) {
@@ -2406,7 +2433,7 @@ static void note_list_layout(HWND hwnd, int width, int height)
 
     HWND list = GetDlgItem(hwnd, RBX_NOTE_LIST_ID);
     if (list) {
-        int top = pad + row_h + gap;
+        int top = list_top;
         int w = width - pad * 2;
         int h = height - top - pad;
         MoveWindow(list, pad, top, (w > 0) ? w : 0, (h > 0) ? h : 0, TRUE);
@@ -2418,12 +2445,12 @@ static void note_list_layout(HWND hwnd, int width, int height)
 static void note_list_paint_search_edge(HWND hwnd, HDC dc)
 {
     HWND search = GetDlgItem(hwnd, RBX_NOTE_SEARCH_ID);
-    if (!search)
+    if (!search || IsRectEmpty(&s_note_search_field))
         return;
-    RECT rc;
-    GetWindowRect(search, &rc);
-    MapWindowPoints(NULL, hwnd, (POINT *)&rc, 2);
-    InflateRect(&rc, 1, 1);
+    RECT rc = s_note_search_field;
+    HBRUSH fill = rbx_cached_solid_brush(rbx_document_field_colors_for(RBX_DOC_PAGE_NOTE).bg);
+    if (fill)
+        FillRect(dc, &rc, fill);
     if (GetFocus() == search) {
         RECT ring = rc;
         int t = SCW(rbx_window_scale(hwnd), 2);
@@ -3035,7 +3062,7 @@ LRESULT CALLBACK note_list_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_pa
                                       0, 0, 0, 0, hwnd, (HMENU)RBX_NOTE_SEARCH_ID, GetModuleHandle(NULL), NULL);
         if (search) {
             SendMessageW(search, EM_SETLIMITTEXT, RBX_NOTE_SEARCH_CCH - 1, 0);
-            SendMessageW(search, EM_SETCUEBANNER, TRUE, (LPARAM)L"words, all of them");
+            SendMessageW(search, EM_SETCUEBANNER, TRUE, (LPARAM)RBX_NOTE_SEARCH_HINT);
             SetWindowSubclass(search, note_head_subclass_proc, 1, 0);
         }
         note_list_apply_fonts(hwnd);
