@@ -7,6 +7,15 @@ Releases before v1.0.0 carried the name HGFloater (`hgfloater.exe`); their notes
 
 ## [Unreleased]
 
+## [v1.0.3] - 2026-12-18
+
+### Added
+- **Monitor Monitoring Tool** (`monmon-<version>.exe`), released beside `rubrabox.exe`: the monitor preview as a
+  program of its own, in an ordinary window with minimize, maximize and close buttons. Right-click the title bar
+  to pick the monitor it shows or to exit. A click on the preview moves the pointer to that place on the other
+  monitor and clicks there; on the window's own monitor it does nothing. The window's place and the monitor are
+  kept in `monmon.ini` in the settings folder.
+
 ## [v1.0.2] - 2026-12-11
 
 ### Added

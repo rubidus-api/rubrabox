@@ -1,4 +1,4 @@
-[한국어](README.ko.md) | **English** — **RubraBox v1.0.2** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.2/rubrabox-manual-1.0.2-ko-html.zip)
+[한국어](README.ko.md) | **English** — **RubraBox v1.0.3** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox-manual-1.0.3-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox-manual-1.0.3-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox-manual-1.0.3-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox-manual-1.0.3-ko-html.zip) · [MonMon(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/monmon-1.0.3.exe)
 
 # RubraBox
 
@@ -6,7 +6,7 @@ A floating clock that opens into a task switcher, launcher and control panel
 for **Windows 11**: one portable executable of about 770 KB, written in pure C
 against the Win32 API, with no installer and no runtime.
 
-**v1.0.2** — built 2026-12-11
+**v1.0.3** — built 2026-12-18
 
 [Homepage](https://rubidus-api.github.io/rubrabox/en/) · [User manual](https://rubidus-api.github.io/rubrabox/en/manual/) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/manual/)
 
@@ -28,11 +28,18 @@ that floats wherever you park it, on any monitor or on the taskbar itself:
 
 ## Download and install
 
-**[Download rubrabox.exe — v1.0.2, 770 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [All releases](https://github.com/rubidus-api/rubrabox/releases)
+**[Download rubrabox.exe — v1.0.3, 770 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [All releases](https://github.com/rubidus-api/rubrabox/releases)
 
 Windows 11 or later, 64-bit. There is no installer: put `rubrabox.exe`
 anywhere and run it. The file is unsigned, so each release lists its SHA-256;
 check it in PowerShell with `Get-FileHash .\rubrabox.exe -Algorithm SHA256`.
+
+Each release also carries the **Monitor Monitoring Tool**, `monmon-<version>.exe`
+(about 80 KB): the taskbox's monitor preview as a program of its own, in an
+ordinary window. Right-click its title bar to pick the monitor it shows or to
+exit. A click on the preview moves the pointer to that place on the other
+monitor and clicks there; on the monitor the window itself is on, it does
+nothing.
 
 ## Quick start
 
