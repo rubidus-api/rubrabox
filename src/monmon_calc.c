@@ -68,3 +68,48 @@ int rbx_mm_screen_to_view(RbxMmRect view, RbxMmRect mon, RbxMmPoint pt, RbxMmPoi
     out->y = view.top + (long)((long long)(pt.y - mon.top) * vh / mh);
     return 1;
 }
+
+/* n * num / den, rounded to the nearest. */
+static long mm_scale(long n, long num, long den)
+{
+    return (long)(((long long)n * num + den / 2) / den);
+}
+
+static long mm_diff(long a, long b)
+{
+    return a > b ? a - b : b - a;
+}
+
+void rbx_mm_keep_ratio(long src_w, long src_h, int lead, long min_w, long min_h, long *w, long *h)
+{
+    if (src_w <= 0 || src_h <= 0)
+        return;
+    long cw = *w > 0 ? *w : 0;
+    long ch = *h > 0 ? *h : 0;
+    switch (lead) {
+    case RBX_MM_LEAD_WIDTH:
+        ch = mm_scale(cw, src_h, src_w);
+        break;
+    case RBX_MM_LEAD_HEIGHT:
+        cw = mm_scale(ch, src_w, src_h);
+        break;
+    default:
+        if (mm_diff(ch, mm_scale(cw, src_h, src_w)) <= 1 || mm_diff(cw, mm_scale(ch, src_w, src_h)) <= 1)
+            break; /* already in shape: rounding is not a change */
+        if ((long long)cw * src_h > (long long)ch * src_w)
+            cw = mm_scale(ch, src_w, src_h);
+        else
+            ch = mm_scale(cw, src_h, src_w);
+        break;
+    }
+    if (cw < min_w) {
+        cw = min_w;
+        ch = mm_scale(cw, src_h, src_w);
+    }
+    if (ch < min_h) {
+        ch = min_h;
+        cw = mm_scale(ch, src_w, src_h);
+    }
+    *w = cw;
+    *h = ch;
+}

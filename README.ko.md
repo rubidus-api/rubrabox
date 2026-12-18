@@ -1,11 +1,11 @@
-**한국어** | [English](README.md) — **RubraBox v1.0.3** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox-manual-1.0.3-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox-manual-1.0.3-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox-manual-1.0.3-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/rubrabox-manual-1.0.3-ko-html.zip) · [MonMon(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.3/monmon-1.0.3.exe)
+**한국어** | [English](README.md) — **RubraBox v1.0.4** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-ko-html.zip) · [MonMon(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/monmon-1.0.4.exe)
 
 # RubraBox
 
 **윈도우 11**용으로, 떠 있는 시계를 누르면 작업 전환기 · 실행기 · 제어판이 펼쳐지는 프로그램입니다.
 순수 C 와 Win32 API 로 작성한 약 770 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
 
-**v1.0.3** — 빌드 2026-12-18
+**v1.0.4** — 빌드 2026-12-18
 
 [홈페이지](https://rubidus-api.github.io/rubrabox/ko/) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/manual/) · [User manual](https://rubidus-api.github.io/rubrabox/en/manual/)
 
@@ -25,7 +25,7 @@
 
 ## 내려받기와 설치
 
-**[rubrabox.exe 내려받기 — v1.0.3, 770 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
+**[rubrabox.exe 내려받기 — v1.0.4, 770 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
 
 윈도우 11 이상, 64비트에서 돕니다. 설치 과정이 없으니 `rubrabox.exe` 를 아무 곳에나 두고 실행하면
 됩니다. 서명이 없는 파일이라 릴리스마다 SHA-256 을 적어 둡니다. PowerShell 에서
@@ -33,7 +33,8 @@
 
 릴리스마다 **모니터 모니터링 도구**(Monitor Monitoring Tool), `monmon-<버전>.exe`(약 80 KB)도
 함께 올립니다. 태스크박스의 모니터 미리보기를 따로 떼어 낸 프로그램으로, 보통 창으로 뜹니다.
-제목줄을 오른쪽 클릭하면 보여 줄 모니터를 고르거나 종료할 수 있습니다. 미리보기를 클릭하면 다른
+창은 크기를 바꿔도 모니터 비율을 지킵니다. 제목줄을 오른쪽 클릭하면 보여 줄 모니터를 고르거나,
+항상 위에 두거나, 종료할 수 있습니다. 미리보기를 클릭하면 다른
 모니터의 그 자리로 포인터가 옮겨 가 클릭하고, 창이 있는 모니터 자신을 보여 줄 때는 아무 일도
 하지 않습니다.
 

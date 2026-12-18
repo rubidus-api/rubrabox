@@ -7,11 +7,14 @@
  * preview's rule: when this window is on the monitor shown nothing happens,
  * else the pointer goes to the same place on that monitor and the click lands
  * there. A right-click on the title bar (or Shift+F10) opens a menu that picks
- * the monitor and exits.
+ * the monitor, turns Always on Top on or off, and exits; the title says so.
+ * The restored window keeps the monitor's shape however it is sized (R1.28);
+ * maximized, it fills the screen, letterboxed.
  *
  * Self-contained: it shares no code with rubrabox.exe except the geometry in
- * monmon_calc.c. The chosen monitor and the window's place are kept in
- * %USERPROFILE%\.rubrabox\monmon.ini, apart from rubrabox's own settings. */
+ * monmon_calc.c. The chosen monitor, the window's place and Always on Top are
+ * kept in %USERPROFILE%\.rubrabox\monmon.ini, apart from rubrabox's own
+ * settings. */
 #ifndef UNICODE
 #define UNICODE
 #endif
@@ -36,9 +39,13 @@
 
 #define RBX_MM_CLASS L"rubrabox_monmon_class"
 #define RBX_MM_TITLE L"Monitor Monitoring Tool"
+#define RBX_MM_HINT L"(right-click title bar for menu)"
 #define RBX_MM_MAX_MONITORS 16
 #define RBX_MM_TIMER_REFRESH 1
 #define RBX_MM_CMD_EXIT 0x10
+#define RBX_MM_CMD_TOPMOST 0x11
+#define RBX_MM_MIN_CW 160 /* smallest client size, before the monitor's shape */
+#define RBX_MM_MIN_CH 90
 #define RBX_MM_CMD_MONITOR 0x100 /* + monitor index */
 #define RBX_MM_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
@@ -174,10 +181,53 @@ static void mm_update_title(HWND hwnd)
 {
     WCHAR title[160];
     if (s_selected >= 0)
-        wsprintfW(title, L"%s - %d. %s", RBX_MM_TITLE, s_selected + 1, mm_monitor_name(s_selected));
+        wsprintfW(title, L"%s - %d. %s %s", RBX_MM_TITLE, s_selected + 1, mm_monitor_name(s_selected), RBX_MM_HINT);
     else
-        lstrcpynW(title, RBX_MM_TITLE, (int)RBX_MM_COUNT(title));
+        wsprintfW(title, L"%s %s", RBX_MM_TITLE, RBX_MM_HINT);
     SetWindowTextW(hwnd, title);
+}
+
+/* ---- the monitor's shape (R1.28) ------------------------------------------ */
+
+/* Width and height the frame (caption and borders) adds to the client area, at
+ * the window's own scale. */
+static void mm_frame_size(HWND hwnd, long *fw, long *fh)
+{
+    RECT r = {0, 0, 0, 0};
+    AdjustWindowRectExForDpi(&r, (DWORD)GetWindowLongPtrW(hwnd, GWL_STYLE), FALSE,
+                             (DWORD)GetWindowLongPtrW(hwnd, GWL_EXSTYLE), GetDpiForWindow(hwnd));
+    *fw = r.right - r.left;
+    *fh = r.bottom - r.top;
+}
+
+/* A window size brought to the shown monitor's shape: the client area is what
+ * keeps the shape, the frame is added on top. Returns FALSE when no monitor is
+ * shown. */
+static BOOL mm_shape(HWND hwnd, int lead, long *cx, long *cy)
+{
+    if (s_selected < 0)
+        return FALSE;
+    const RECT *m = &s_monitors[s_selected].rc;
+    long fw, fh;
+    mm_frame_size(hwnd, &fw, &fh);
+    long cw = *cx - fw, ch = *cy - fh;
+    rbx_mm_keep_ratio(m->right - m->left, m->bottom - m->top, lead, RBX_MM_MIN_CW, RBX_MM_MIN_CH, &cw, &ch);
+    *cx = cw + fw;
+    *cy = ch + fh;
+    return TRUE;
+}
+
+/* After another monitor is picked: the restored window keeps its width and
+ * takes the new shape. A maximized one takes it when it is restored. */
+static void mm_apply_shape(HWND hwnd)
+{
+    if (IsZoomed(hwnd) || IsIconic(hwnd))
+        return;
+    RECT r;
+    GetWindowRect(hwnd, &r);
+    long cx = r.right - r.left, cy = r.bottom - r.top;
+    if (mm_shape(hwnd, RBX_MM_LEAD_WIDTH, &cx, &cy))
+        SetWindowPos(hwnd, NULL, 0, 0, (int)cx, (int)cy, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
 static void mm_select(HWND hwnd, int idx)
@@ -188,6 +238,7 @@ static void mm_select(HWND hwnd, int idx)
     lstrcpynW(s_selected_device, s_monitors[idx].device, (int)RBX_MM_COUNT(s_selected_device));
     WritePrivateProfileStringW(L"monmon", L"monitor", s_selected_device, s_ini_path);
     mm_update_title(hwnd);
+    mm_apply_shape(hwnd);
     InvalidateRect(hwnd, NULL, FALSE);
 }
 
@@ -476,12 +527,20 @@ static void mm_show_menu(HWND hwnd, int x, int y)
         CheckMenuRadioItem(menu, RBX_MM_CMD_MONITOR, (UINT)(RBX_MM_CMD_MONITOR + s_monitor_count - 1),
                            (UINT)(RBX_MM_CMD_MONITOR + s_selected), MF_BYCOMMAND);
     AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
+    BOOL topmost = (GetWindowLongPtrW(hwnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+    AppendMenuW(menu, MF_STRING | (topmost ? MF_CHECKED : MF_UNCHECKED), RBX_MM_CMD_TOPMOST, L"Always on &Top");
+    AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
     AppendMenuW(menu, MF_STRING, RBX_MM_CMD_EXIT, L"E&xit");
     SetForegroundWindow(hwnd);
     UINT cmd = (UINT)TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON | TPM_NONOTIFY, x, y, 0, hwnd, NULL);
     DestroyMenu(menu);
-    if (cmd == RBX_MM_CMD_EXIT)
+    if (cmd == RBX_MM_CMD_EXIT) {
         DestroyWindow(hwnd);
+    } else if (cmd == RBX_MM_CMD_TOPMOST) {
+        SetWindowPos(hwnd, topmost ? HWND_NOTOPMOST : HWND_TOPMOST, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        WritePrivateProfileStringW(L"monmon", L"topmost", topmost ? L"0" : L"1", s_ini_path);
+    }
     else if (cmd >= RBX_MM_CMD_MONITOR && cmd < (UINT)(RBX_MM_CMD_MONITOR + s_monitor_count))
         mm_select(hwnd, (int)(cmd - RBX_MM_CMD_MONITOR));
 }
@@ -527,6 +586,7 @@ static LRESULT CALLBACK mm_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM 
     case WM_DISPLAYCHANGE:
         mm_refresh_monitors(hwnd);
         mm_update_title(hwnd);
+        mm_apply_shape(hwnd);
         InvalidateRect(hwnd, NULL, FALSE);
         return 0;
     case WM_DPICHANGED: {
@@ -536,10 +596,50 @@ static LRESULT CALLBACK mm_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM 
         return 0;
     }
     case WM_GETMINMAXINFO: {
+        /* Below the shape's own minimum, so the two never pull apart. */
         MINMAXINFO *mmi = (MINMAXINFO *)l_param;
-        mmi->ptMinTrackSize.x = 200;
-        mmi->ptMinTrackSize.y = 120;
+        long fw, fh;
+        mm_frame_size(hwnd, &fw, &fh);
+        mmi->ptMinTrackSize.x = (LONG)(fw + RBX_MM_MIN_CW / 2);
+        mmi->ptMinTrackSize.y = (LONG)(fh + RBX_MM_MIN_CH / 2);
         return 0;
+    }
+    case WM_SIZING: {
+        /* A drag keeps the shape: the dragged edge leads, the opposite edges
+         * stay where they are. */
+        RECT *r = (RECT *)l_param;
+        long cx = r->right - r->left, cy = r->bottom - r->top;
+        int lead = (w_param == WMSZ_TOP || w_param == WMSZ_BOTTOM) ? RBX_MM_LEAD_HEIGHT : RBX_MM_LEAD_WIDTH;
+        if (!mm_shape(hwnd, lead, &cx, &cy))
+            break;
+        if (w_param == WMSZ_LEFT || w_param == WMSZ_TOPLEFT || w_param == WMSZ_BOTTOMLEFT)
+            r->left = r->right - (LONG)cx;
+        else
+            r->right = r->left + (LONG)cx;
+        if (w_param == WMSZ_TOP || w_param == WMSZ_TOPLEFT || w_param == WMSZ_TOPRIGHT)
+            r->top = r->bottom - (LONG)cy;
+        else
+            r->bottom = r->top + (LONG)cy;
+        return TRUE;
+    }
+    case WM_WINDOWPOSCHANGING: {
+        /* Every other size the restored window is given (Win+Arrow snapping,
+         * a drag to a screen edge, a scale change, another program) is brought
+         * to the shape too: the largest that fits, centred where it was meant
+         * to go. A maximized window fills the screen, letterboxed. */
+        WINDOWPOS *wp = (WINDOWPOS *)l_param;
+        if ((wp->flags & SWP_NOSIZE) || (GetWindowLongPtrW(hwnd, GWL_STYLE) & (WS_MAXIMIZE | WS_MINIMIZE)))
+            break;
+        long cx = wp->cx, cy = wp->cy;
+        if (!mm_shape(hwnd, RBX_MM_LEAD_FIT, &cx, &cy) || (cx == wp->cx && cy == wp->cy))
+            break;
+        if (!(wp->flags & SWP_NOMOVE)) {
+            wp->x += (int)((wp->cx - cx) / 2);
+            wp->y += (int)((wp->cy - cy) / 2);
+        }
+        wp->cx = (int)cx;
+        wp->cy = (int)cy;
+        break;
     }
     case WM_SIZE:
         InvalidateRect(hwnd, NULL, FALSE);
@@ -641,6 +741,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE prev, PWSTR cmd_line, int show
         s_selected_device[0] = L'\0';
     mm_refresh_monitors(hwnd);
     mm_update_title(hwnd);
+    mm_apply_shape(hwnd);
+    if (GetPrivateProfileIntW(L"monmon", L"topmost", 0, s_ini_path))
+        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
     MSG m;
     while (GetMessageW(&m, NULL, 0, 0) > 0) {

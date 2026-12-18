@@ -2,6 +2,7 @@
 #include "../rbx_utils.h"
 #include "../rbx_config.h"
 #include "../rbx_globals.h"
+#include "../monmon_calc.h"
 
 static void close_monitor_window(int idx)
 {
@@ -84,9 +85,22 @@ static BOOL open_monitor_window(int idx)
      * still hangs on the GDI device name above. */
     WCHAR *caption = rbx_g_monitors[idx].label[0] ? rbx_g_monitors[idx].label : rbx_g_monitors[idx].name;
 
-    HWND mwnd =
-        CreateWindowExW(WS_EX_TOPMOST | WS_EX_NOACTIVATE, RBX_CLASS_MONITOR, caption,
-                        WS_POPUP | WS_VISIBLE | WS_CLIPCHILDREN, x, y, w, h, NULL, NULL, GetModuleHandle(NULL), NULL);
+    /* An ordinary caption with the three buttons, as the document windows
+     * (R1.27): minimize, maximize (the whole monitor) and restore, close. It
+     * stays on top, as it always has, and has a taskbar button so a minimized
+     * preview can be brought back. The default size above is the preview's;
+     * the frame is added to it here, only when nothing was saved. */
+    DWORD style = WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME | WS_CLIPCHILDREN;
+    DWORD ex_style = WS_EX_TOPMOST | WS_EX_APPWINDOW;
+    if (w == def_w && h == def_h) {
+        RECT frame = {0, 0, def_w, def_h};
+        AdjustWindowRectEx(&frame, style, FALSE, ex_style);
+        w = frame.right - frame.left;
+        h = frame.bottom - frame.top;
+    }
+
+    HWND mwnd = CreateWindowExW(ex_style, RBX_CLASS_MONITOR, caption, style | WS_VISIBLE, x, y, w, h, NULL, NULL,
+                                GetModuleHandle(NULL), NULL);
 
     if (mwnd) {
         apply_dwm_attributes(mwnd);
@@ -111,102 +125,47 @@ void toggle_monitor_window(int idx)
     }
 }
 
-static LRESULT CALLBACK monitor_edit_subclass_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param, UINT_PTR uid,
-                                                   DWORD_PTR dw_ref)
+static RbxMmRect monitor_mm_rect(RECT r)
 {
-    if (rbx_readonly_edit_common(hwnd, msg, w_param)) {
-        return 0;
-    }
-    switch (msg) {
-    case WM_LBUTTONDOWN:
-        SendMessageW(GetParent(hwnd), WM_SYSCOMMAND, SC_MOVE | 0x0002, 0);
-        return 0;
-    case WM_RBUTTONDOWN:
-        PostMessageW(GetParent(hwnd), WM_CLOSE, 0, 0);
-        return 0;
-    }
-    return DefSubclassProc(hwnd, msg, w_param, l_param);
+    RbxMmRect x = {r.left, r.top, r.right, r.bottom};
+    return x;
 }
 
-static BOOL monitor_pt_to_screen_pt(HWND hwnd, int monitor_idx, POINT client_pt, POINT *out_screen_pt, BOOL allow_out)
+/* Where the preview sits in the client area: the monitor's shape, letterboxed
+ * (a maximized window is seldom the monitor's shape). Painting and both
+ * mappings use this one rectangle. */
+static BOOL monitor_view_rect(HWND hwnd, int monitor_idx, RbxMmRect *view)
 {
     if (monitor_idx < 0 || monitor_idx >= rbx_g_monitor_count)
         return FALSE;
     RECT rc;
     GetClientRect(hwnd, &rc);
-    int border = rbx_box_band();
-    int edit_height = 0;
-    HWND edit_wnd = GetDlgItem(hwnd, 104);
-    if (edit_wnd) {
-        RECT erc;
-        GetWindowRect(edit_wnd, &erc);
-        edit_height = erc.bottom - erc.top;
-    }
-    int preview_top = border + edit_height;
-    int preview_left = border;
-    int preview_right = rc.right - border;
-    int preview_bottom = rc.bottom - border;
-
-    if (!allow_out && (client_pt.x < preview_left || client_pt.x > preview_right || client_pt.y < preview_top ||
-                       client_pt.y > preview_bottom)) {
-        return FALSE;
-    }
-
-    int pw = preview_right - preview_left;
-    int ph = preview_bottom - preview_top;
-    if (pw <= 0 || ph <= 0)
-        return FALSE;
-
     RECT m_rc = rbx_g_monitors[monitor_idx].rcMonitor;
-    int mw = m_rc.right - m_rc.left;
-    int mh = m_rc.bottom - m_rc.top;
+    *view = rbx_mm_fit(monitor_mm_rect(rc), m_rc.right - m_rc.left, m_rc.bottom - m_rc.top);
+    return view->right > view->left && view->bottom > view->top;
+}
 
-    double rx = (double)(client_pt.x - preview_left) / pw;
-    double ry = (double)(client_pt.y - preview_top) / ph;
-
-    out_screen_pt->x = m_rc.left + (int)(rx * mw);
-    out_screen_pt->y = m_rc.top + (int)(ry * mh);
+static BOOL monitor_pt_to_screen_pt(HWND hwnd, int monitor_idx, POINT client_pt, POINT *out_screen_pt)
+{
+    RbxMmRect view;
+    RbxMmPoint in = {client_pt.x, client_pt.y}, out;
+    if (!monitor_view_rect(hwnd, monitor_idx, &view) ||
+        !rbx_mm_view_to_screen(view, monitor_mm_rect(rbx_g_monitors[monitor_idx].rcMonitor), in, &out))
+        return FALSE;
+    out_screen_pt->x = (LONG)out.x;
+    out_screen_pt->y = (LONG)out.y;
     return TRUE;
 }
 
 static BOOL screen_pt_to_monitor_pt(HWND hwnd, int monitor_idx, POINT screen_pt, POINT *out_client_pt)
 {
-    if (monitor_idx < 0 || monitor_idx >= rbx_g_monitor_count)
+    RbxMmRect view;
+    RbxMmPoint in = {screen_pt.x, screen_pt.y}, out;
+    if (!monitor_view_rect(hwnd, monitor_idx, &view) ||
+        !rbx_mm_screen_to_view(view, monitor_mm_rect(rbx_g_monitors[monitor_idx].rcMonitor), in, &out))
         return FALSE;
-    RECT rc;
-    GetClientRect(hwnd, &rc);
-    int border = rbx_box_band();
-    int edit_height = 0;
-    HWND edit_wnd = GetDlgItem(hwnd, 104);
-    if (edit_wnd) {
-        RECT erc;
-        GetWindowRect(edit_wnd, &erc);
-        edit_height = erc.bottom - erc.top;
-    }
-    int preview_top = border + edit_height;
-    int preview_left = border;
-    int preview_right = rc.right - border;
-    int preview_bottom = rc.bottom - border;
-
-    int pw = preview_right - preview_left;
-    int ph = preview_bottom - preview_top;
-    if (pw <= 0 || ph <= 0)
-        return FALSE;
-
-    RECT m_rc = rbx_g_monitors[monitor_idx].rcMonitor;
-    int mw = m_rc.right - m_rc.left;
-    int mh = m_rc.bottom - m_rc.top;
-    if (mw <= 0 || mh <= 0)
-        return FALSE;
-
-    double rx = (double)(screen_pt.x - m_rc.left) / mw;
-    double ry = (double)(screen_pt.y - m_rc.top) / mh;
-
-    if (rx < 0.0 || rx > 1.0 || ry < 0.0 || ry > 1.0)
-        return FALSE;
-
-    out_client_pt->x = preview_left + (int)(rx * pw);
-    out_client_pt->y = preview_top + (int)(ry * ph);
+    out_client_pt->x = (LONG)out.x;
+    out_client_pt->y = (LONG)out.y;
     return TRUE;
 }
 
@@ -222,25 +181,13 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
 
     switch (msg) {
     case WM_MOUSEACTIVATE:
-        return MA_NOACTIVATE;
+        /* A click on the preview is meant for the other monitor and does not
+         * take the focus; the caption and its buttons behave as in any window. */
+        if (LOWORD(l_param) == HTCLIENT)
+            return MA_NOACTIVATE;
+        break;
     case WM_CREATE: {
-        LPCREATESTRUCTW pcs = (LPCREATESTRUCTW)l_param;
         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        if (!rbx_g_main_font) {
-            rbx_g_main_font = CreateFontW(rbx_g_edit_font_size, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-                                         OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
-                                         DEFAULT_PITCH | FF_SWISS, rbx_g_font_name);
-            if (!rbx_g_main_font)
-                rbx_g_main_font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-        }
-        HWND edit_wnd =
-            CreateWindowExW(0, L"EDIT", pcs->lpszName, WS_CHILD | WS_VISIBLE | ES_CENTER | ES_AUTOHSCROLL | ES_READONLY,
-                            0, 0, 0, 0, hwnd, (HMENU)104, GetModuleHandle(NULL), NULL);
-        if (edit_wnd) {
-            SendMessageW(edit_wnd, WM_SETFONT, (WPARAM)rbx_g_main_font, TRUE);
-            SetWindowSubclass(edit_wnd, monitor_edit_subclass_proc, 1, 0);
-            disable_window_ime(edit_wnd);
-        }
         SetTimer(hwnd, RBX_TIMER_MONITOR_REFRESH, 100, NULL);
         return 0;
     }
@@ -292,30 +239,9 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
         }
         return 0;
     }
-    case WM_SIZE: {
-        HWND edit_wnd = GetDlgItem(hwnd, 104);
-        if (!rbx_g_main_font) {
-            rbx_g_main_font = CreateFontW(rbx_g_edit_font_size, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-                                         OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
-                                         DEFAULT_PITCH | FF_SWISS, rbx_g_font_name);
-            if (!rbx_g_main_font)
-                rbx_g_main_font = (HFONT)GetStockObject(DEFAULT_GUI_FONT);
-        }
-        if (edit_wnd && rbx_g_main_font) {
-            double ws = rbx_window_scale(hwnd);
-            int border = rbx_box_band();
-            int w = (int)LOWORD(l_param) - border * 2;
-
-            int edit_height = rbx_measure_edit_height(edit_wnd, rbx_g_main_font, ws);
-
-            MoveWindow(edit_wnd, border, border, w, edit_height, TRUE);
-        }
+    case WM_SIZE:
         InvalidateRect(hwnd, NULL, FALSE);
         return 0;
-    }
-    case WM_CTLCOLOREDIT:
-    case WM_CTLCOLORSTATIC:
-        return rbx_on_ctlcolor_edit((HDC)w_param);
     case WM_PAINT: {
         PAINTSTRUCT ps;
         HDC hdc = BeginPaint(hwnd, &ps);
@@ -329,23 +255,14 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
                 return 0;
             }
             HDC mem_dc = paint_buffer.dc;
-            /* A filled box, as the taskbox (N-D6): the band round the preview
-             * is this fill, with the brackets on its corners. */
-            HBRUSH fill = rbx_cached_solid_brush(RBX_COLOR_BG_DEFAULT);
-            if (fill)
-                FillRect(mem_dc, &rc, fill);
+            /* The letterbox round the preview is black, as the monitor's own
+             * edge would be. */
+            FillRect(mem_dc, &rc, (HBRUSH)GetStockObject(BLACK_BRUSH));
 
             double ws = rbx_window_scale(hwnd);
-            int border = rbx_box_band();
-            int edit_height = 0;
-            HWND edit_wnd = GetDlgItem(hwnd, 104);
-            if (edit_wnd) {
-                RECT erc;
-                GetWindowRect(edit_wnd, &erc);
-                edit_height = erc.bottom - erc.top;
-            }
-
-            if (monitor_idx >= 0 && rbx_g_monitors[monitor_idx].active) {
+            RbxMmRect view;
+            if (monitor_idx >= 0 && rbx_g_monitors[monitor_idx].active &&
+                monitor_view_rect(hwnd, monitor_idx, &view)) {
                 RECT m_rc = rbx_g_monitors[monitor_idx].rcMonitor;
                 int mw = m_rc.right - m_rc.left;
                 int mh = m_rc.bottom - m_rc.top;
@@ -353,10 +270,9 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
                 HDC hdc_screen = GetDC(NULL);
                 if (hdc_screen) {
                     SetStretchBltMode(mem_dc, HALFTONE);
-                    /* Draw preview area below the edit box + border */
-                    int preview_top = border + edit_height;
-                    StretchBlt(mem_dc, border, preview_top, rc.right - 2 * border, rc.bottom - preview_top - border,
-                               hdc_screen, m_rc.left, m_rc.top, mw, mh, SRCCOPY);
+                    SetBrushOrgEx(mem_dc, 0, 0, NULL);
+                    StretchBlt(mem_dc, (int)view.left, (int)view.top, (int)(view.right - view.left),
+                               (int)(view.bottom - view.top), hdc_screen, m_rc.left, m_rc.top, mw, mh, SRCCOPY);
                     ReleaseDC(NULL, hdc_screen);
                 }
 
@@ -402,11 +318,6 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
                 }
             }
 
-            /* Draw border like taskbox/floater */
-            HWND fg = GetForegroundWindow();
-            BOOL is_focused = (fg == hwnd || IsChild(hwnd, fg));
-            rbx_paint_box_frame(mem_dc, &rc, border, is_focused); /* N-D6, as the taskbox */
-
             BitBlt(hdc, 0, 0, rc.right, rc.bottom, mem_dc, 0, 0, SRCCOPY);
 
             rbx_paint_buffer_end(&paint_buffer);
@@ -424,7 +335,7 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
 
         POINT pt = {GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param)};
         POINT screen_pt;
-        if (monitor_pt_to_screen_pt(hwnd, monitor_idx, pt, &screen_pt, FALSE)) {
+        if (monitor_pt_to_screen_pt(hwnd, monitor_idx, pt, &screen_pt)) {
             INPUT inputs[2] = {0};
 
             inputs[0].type = INPUT_MOUSE;
@@ -459,7 +370,7 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
 
         POINT pt = {GET_X_LPARAM(l_param), GET_Y_LPARAM(l_param)};
         POINT screen_pt;
-        if (monitor_pt_to_screen_pt(hwnd, monitor_idx, pt, &screen_pt, FALSE)) {
+        if (monitor_pt_to_screen_pt(hwnd, monitor_idx, pt, &screen_pt)) {
             INPUT inputs[1] = {0};
             inputs[0].type = INPUT_MOUSE;
             if (msg == WM_LBUTTONUP)
@@ -484,60 +395,29 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
     }
     case WM_DESTROY:
         return 0;
-    case WM_NCHITTEST: {
-        POINT pt;
-        pt.x = GET_X_LPARAM(l_param);
-        pt.y = GET_Y_LPARAM(l_param);
-        RECT rc;
-        GetWindowRect(hwnd, &rc);
-        double ws = rbx_window_scale(hwnd);
-        int border = SCW(ws, 8);
-        if (pt.x < rc.left + border && pt.y < rc.top + border)
-            return HTTOPLEFT;
-        if (pt.x >= rc.right - border && pt.y < rc.top + border)
-            return HTTOPRIGHT;
-        if (pt.x < rc.left + border && pt.y >= rc.bottom - border)
-            return HTBOTTOMLEFT;
-        if (pt.x >= rc.right - border && pt.y >= rc.bottom - border)
-            return HTBOTTOMRIGHT;
-        if (pt.x < rc.left + border)
-            return HTLEFT;
-        if (pt.x >= rc.right - border)
-            return HTRIGHT;
-        if (pt.y < rc.top + border)
-            return HTTOP;
-        if (pt.y >= rc.bottom - border)
-            return HTBOTTOM;
-
-        return HTCLIENT;
-    }
     case WM_SIZING: {
-        /* Force Aspect Ratio */
+        /* The restored window keeps the monitor's shape in its client area;
+         * the frame (caption and borders) is added on top of that. */
         if (monitor_idx >= 0) {
             RECT *prc = (RECT *)l_param;
             RECT m_rc = rbx_g_monitors[monitor_idx].rcMonitor;
             int mw = m_rc.right - m_rc.left;
             int mh = m_rc.bottom - m_rc.top;
-            if (mh > 0 && mw > 0) {
-                int w = prc->right - prc->left;
-                int h = prc->bottom - prc->top;
+            RECT wr, cr;
+            if (mh > 0 && mw > 0 && GetWindowRect(hwnd, &wr) && GetClientRect(hwnd, &cr)) {
+                int fw = (wr.right - wr.left) - cr.right;
+                int fh = (wr.bottom - wr.top) - cr.bottom;
+                int cw = (prc->right - prc->left) - fw;
+                int ch = (prc->bottom - prc->top) - fh;
 
-                /* Depending on sizing edge, adjust width or height */
                 switch (w_param) {
-                case WMSZ_LEFT:
-                case WMSZ_RIGHT:
-                    prc->bottom = prc->top + (w * mh) / mw;
-                    break;
                 case WMSZ_TOP:
                 case WMSZ_BOTTOM:
-                    prc->right = prc->left + (h * mw) / mh;
+                    prc->right = prc->left + fw + (ch * mw) / mh;
                     break;
-                case WMSZ_TOPLEFT:
-                case WMSZ_TOPRIGHT:
-                case WMSZ_BOTTOMLEFT:
-                case WMSZ_BOTTOMRIGHT:
-                    /* just adjust bottom to keep ratio with width */
-                    prc->bottom = prc->top + (w * mh) / mw;
+                default:
+                    /* Sides and corners: the width leads. */
+                    prc->bottom = prc->top + fh + (cw * mh) / mw;
                     break;
                 }
             }
@@ -546,7 +426,8 @@ LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_
         break;
     }
     case WM_EXITSIZEMOVE: {
-        if (monitor_idx >= 0) {
+        /* The restored place is the one kept; a maximized window is not saved. */
+        if (monitor_idx >= 0 && !IsZoomed(hwnd) && !IsIconic(hwnd)) {
             RECT rc;
             GetWindowRect(hwnd, &rc);
             WCHAR key_x[96], key_y[96], key_w[96], key_h[96];

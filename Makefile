@@ -66,6 +66,7 @@ SRC := \
 	src/rbx_config.c \
 	src/rbx_calc.c \
 	src/rbx_timefmt.c \
+	src/monmon_calc.c \
 	src/rbx_clock.c \
 	src/rbx_command.c \
 	src/rbx_values.c \

@@ -735,6 +735,15 @@ void rbx_config_reset_all(HWND hwnd)
             int mmw = rbx_g_monitors[i].rcMonitor.right - rbx_g_monitors[i].rcMonitor.left;
             int mmh = rbx_g_monitors[i].rcMonitor.bottom - rbx_g_monitors[i].rcMonitor.top;
             int m_h = (mmw > 0) ? (m_w * mmh / mmw) : SC(480);
+            /* That is the preview; the caption and borders go round it. */
+            RECT frame = {0, 0, m_w, m_h};
+            if (AdjustWindowRectEx(&frame, (DWORD)GetWindowLongPtrW(rbx_g_monitors[i].hwnd, GWL_STYLE), FALSE,
+                                   (DWORD)GetWindowLongPtrW(rbx_g_monitors[i].hwnd, GWL_EXSTYLE))) {
+                m_w = frame.right - frame.left;
+                m_h = frame.bottom - frame.top;
+            }
+            if (IsZoomed(rbx_g_monitors[i].hwnd) || IsIconic(rbx_g_monitors[i].hwnd))
+                ShowWindow(rbx_g_monitors[i].hwnd, SW_RESTORE);
 
             SetWindowPos(rbx_g_monitors[i].hwnd, NULL, mx, my, m_w, m_h, SWP_NOZORDER | SWP_NOACTIVATE);
 
@@ -751,7 +760,8 @@ void rbx_config_reset_all(HWND hwnd)
             WritePrivateProfileStringW(L"monitor", key_x, buf, rbx_g_config_path);
             rbx_wsprintf(buf, 32, L"%d", my);
             WritePrivateProfileStringW(L"monitor", key_y, buf, rbx_g_config_path);
-            WritePrivateProfileStringW(L"monitor", key_w, L"640", rbx_g_config_path);
+            rbx_wsprintf(buf, 32, L"%d", m_w);
+            WritePrivateProfileStringW(L"monitor", key_w, buf, rbx_g_config_path);
             rbx_wsprintf(buf, 32, L"%d", m_h);
             WritePrivateProfileStringW(L"monitor", key_h, buf, rbx_g_config_path);
 

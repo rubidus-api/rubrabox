@@ -7,6 +7,17 @@ Releases before v1.0.0 carried the name HGFloater (`hgfloater.exe`); their notes
 
 ## [Unreleased]
 
+## [v1.0.4] - 2026-12-18
+
+### Changed
+- **Monitor thumbnails** (Preview Window, `show monitor N`) have a title bar with minimize, maximize and close
+  buttons: maximize fills the screen, the same button restores it, and a minimized thumbnail comes back from its
+  taskbar button. The thumbnail stays on top and keeps the display's shape. It moves by its title bar and closes
+  with its close button (the strip along its top that did both is gone).
+- **Monitor Monitoring Tool**: the window keeps the monitor's shape however it is resized, including Win+Arrow
+  snapping; its title says "(right-click title bar for menu)"; the menu has **Always on Top**, remembered for the
+  next start.
+
 ## [v1.0.3] - 2026-12-18
 
 ### Added

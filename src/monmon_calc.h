@@ -27,4 +27,14 @@ int rbx_mm_view_to_screen(RbxMmRect view, RbxMmRect mon, RbxMmPoint pt, RbxMmPoi
  * monitor. */
 int rbx_mm_screen_to_view(RbxMmRect view, RbxMmRect mon, RbxMmPoint pt, RbxMmPoint *out);
 
+/* Which side of a size leads when it is brought to the source's shape. */
+enum { RBX_MM_LEAD_FIT = 0, RBX_MM_LEAD_WIDTH = 1, RBX_MM_LEAD_HEIGHT = 2 };
+
+/* Brings *w x *h (a client size) to the source's shape. RBX_MM_LEAD_FIT takes
+ * the largest such size inside it, but keeps a size already within a pixel of
+ * the shape as it is; RBX_MM_LEAD_WIDTH keeps *w, RBX_MM_LEAD_HEIGHT keeps *h.
+ * The result is then grown, still in shape, to at least min_w x min_h. An empty
+ * source leaves the size alone. */
+void rbx_mm_keep_ratio(long src_w, long src_h, int lead, long min_w, long min_h, long *w, long *h);
+
 #endif /* MONMON_CALC_H */

@@ -102,20 +102,6 @@ void rbx_apply_ui_font(void)
         update_layout(rbx_g_taskbox_wnd);
         rbx_taskbox_invalidate(TRUE);
     }
-
-    for (int i = 0; i < rbx_g_monitor_count; ++i) {
-        if (rbx_g_monitors[i].hwnd && IsWindow(rbx_g_monitors[i].hwnd)) {
-            HWND edit_wnd = GetDlgItem(rbx_g_monitors[i].hwnd, 104);
-            if (edit_wnd) {
-                SendMessageW(edit_wnd, WM_SETFONT, (WPARAM)rbx_g_main_font, TRUE);
-                /* Trigger WM_SIZE to recalculate edit box height */
-                RECT rc;
-                GetClientRect(rbx_g_monitors[i].hwnd, &rc);
-                SendMessageW(rbx_g_monitors[i].hwnd, WM_SIZE, 0, MAKELPARAM(rc.right, rc.bottom));
-                InvalidateRect(rbx_g_monitors[i].hwnd, NULL, TRUE);
-            }
-        }
-    }
 }
 
 int rbx_taskbox_icon_point_size(void)
