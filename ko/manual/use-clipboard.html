@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 클립보드 히스토리 — RubraBox 사용 설명서</title><link rel="alternate" hreflang="en" href="../../en/manual/use-clipboard.html"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><style>@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-italic.woff2") format("woff2");
+  font-weight:400; font-style:italic; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+</style><link rel="stylesheet" href="/kit/v1/doc.css" onerror="this.onerror=null;this.href='../../assets/kit/v1/doc.css'">
+<script>(function(){try{var L=localStorage,o='rubrabox-read';if(o&&o!=='doc-read'&&L.getItem(o)!==null&&L.getItem('doc-read')===null){var v=JSON.parse(L.getItem(o)||'{}');delete v.width;L.setItem('doc-read',JSON.stringify(v));L.removeItem(o);}var s=JSON.parse(L.getItem('doc-read')||'{}');var r=document.documentElement;if(s.theme&&s.theme!=='auto')r.setAttribute('data-theme',s.theme);if(s.fg)r.style.setProperty('--fg',s.fg);if(s.bg)r.style.setProperty('--bg',s.bg);if(s.link)r.style.setProperty('--link',s.link);if(s.width==='fit')r.setAttribute('data-measure','fit');if(s.layout==='desktop'||s.layout==='mobile')r.setAttribute('data-layout',s.layout);if(s.layout==='desktop'){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1100');}}catch(e){}})();</script></head>
+<body>
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<div class="bar"><button class="menu-btn" id="set-open" type="button" aria-expanded="false" aria-controls="here-panel" aria-label="메뉴" title="메뉴">☰</button><a class="back" href="index.html" title="뒤로">← <span class="lbl">뒤로</span></a><span class="place"><strong><a href="index.html">RubraBox 사용 설명서</a></strong><span class="cur"> › 8장</span></span><span class="bar-nav"><a class="nb prev" href="use-settings.html">‹ <span class="lbl">이전</span></a><a class="nb toc" href="index.html"><span class="lbl">목차</span></a><a class="nb next" href="use-commandbox.html"><span class="lbl">다음</span> ›</a></span></div><div id="here-panel" class="here-panel" hidden></div>
+<main id="content"><div class="wrap">
+<h2>8 클립보드 히스토리</h2><p>툴바의 <strong><code>Clip</code></strong> 버튼, 또는 플로터·태스크박스에서 <strong><code>Ctrl + L</code></strong> 을 누르면 복사해 온 것들이 최신순으로 뜨는 창이 열린다. 그 창이 앞에 있을 때 다시 누르면 닫히고, 최소화되었거나 다른 창에 가려져 있을 때는 도로 앞으로 올라온다.</p><figure class="fig"><img src="img/clipboard.png" alt="클립 네 개가 든 클립보드 히스토리 (윈도우 11 가상 머신, v1.0.0, 2026-11-29)" loading="lazy"><p class="float-caption">그림 8.1 — 클립 네 개가 든 클립보드 히스토리 (윈도우 11 가상 머신, v1.0.0, 2026-11-29)</p></figure><p>이 창은 <strong>보통 응용프로그램 창</strong>이다 — 자기 작업표시줄 버튼과 Alt-Tab 항목을 가지고, 제목 표시줄에 최소화·최대화·닫기가 모두 있다 — 그리고 직접 닫기 전까지 계속 떠 있다. 다른 곳을 클릭해도 닫히지 않고, 클립을 꺼내 써도 닫히지 않는다.</p><p>기록은 이 창이 열려 있든 없든 계속된다 — 볼 때만 적는 것은 히스토리가 아니기 때문이다 — 그래서 RubraBox 가 도는 동안 클립보드 리스너를 계속 붙들고 있다. <strong>텍스트만</strong> 받는다. 이미지나 파일을 복사하면 빈 줄을 만드는 대신 히스토리를 건드리지 않는다.</p><figure class="tbl"><div class="tblwrap"><table><tr><th>무엇</th><th>하는 일</th></tr><tr><td>항목 <strong>클릭</strong>, 또는 <code>Enter</code></td><td>그 클립을 현재 클립보드로 만든다. <strong>창은 그대로 열려 있어서</strong>, 연달아 여러 개를 꺼내 쓸 때 다시 열지 않아도 된다</td></tr><tr><td>항목 <strong>오른쪽 클릭</strong></td><td>그 클립에 대한 메뉴가 열린다: <strong>Copy to Clipboard</strong>, <strong>Delete</strong>, <strong>Delete All</strong>. 포인터가 놓인 줄이 먼저 선택되므로, 메뉴는 언제나 겨냥한 항목에 적용된다</td></tr><tr><td><code>Del</code></td><td>선택한 클립을 지운다. 선택 위치는 그대로 남아, 여러 개를 연달아 지울 때 다시 겨냥하지 않아도 된다</td></tr><tr><td>왼쪽 위 <strong>검색창</strong></td><td>입력한 글자가 든 클립만 보여준다(대소문자 무시, 안내 문구 <code>Search clipboard...</code>). 비우면 다시 전부. 각 줄 왼쪽에는 순번(<code>1.</code>, <code>2.</code>, …)이 작게 표시된다</td></tr><tr><td>오른쪽 위 <strong>숫자칸</strong></td><td>보관할 최대 개수. 기본 16, 위아래 버튼·화살표 키·그 위에서의 휠로 조정</td></tr><tr><td><code>Ctrl + 휠</code></td><td>이 창의 글자 크기(다른 창과 별개로 기억된다)</td></tr><tr><td><code>Alt + 휠</code></td><td>이 창의 투명도</td></tr><tr><td><code>Alt</code> + 화살표</td><td>창을 옮긴다. <code>Ctrl</code> + 화살표는 크기를 바꾼다</td></tr><tr><td><code>Esc</code>, <code>Ctrl + W</code></td><td>창을 닫는다</td></tr></table></div></figure><p><strong>예전 클립을 고르면 그것이 맨 위로 오고 그 위에 있던 것들이 한 칸씩 밀린다.</strong> 잃는 것도 없고 고른 것 아래는 움직이지 않는다 — 그 글을 그냥 다시 복사했을 때와 같은 순서가 된다. 맨 위와 똑같은 클립은 두 번 기록하지 않는데, 이 규칙이 방금 고른 것이 새 항목으로 되돌아오는 것도 함께 막아 준다.</p><p><strong>최대 개수를 줄이면 즉시 반영된다</strong> — 20개가 쌓여 있는데 16으로 낮추면 가장 오래된 4개가 그 자리에서 사라진다. "최대 16개"가 그러지 않으면 말한 순간부터 거짓이 되기 때문이다. <strong>늘리면 앞으로 채워진다</strong>: 버린 클립은 이미 없고, 새로 복사하는 것들이 새 개수까지 쌓인다.</p><p><strong>히스토리는 개수만이 아니라 바이트로도 묶여 있다.</strong> 아주 큰 클립은 건별로, 전체는 총량으로 상한이 있고, 총량을 넘으면 가장 오래된 클립부터 나가며 최신 클립은 항상 남는다. 하루 종일 거대한 텍스트를 복사해도 RubraBox 의 메모리가 무한정 커지지는 않는다.</p><p><strong>디스크에는 아무것도 쓰지 않는다.</strong> 히스토리는 메모리에만 있다가 프로그램과 함께 사라지고, 저장되는 것은 최대 개수뿐이다. 이건 빠뜨린 게 아니라 정한 것이고, 참고한 클립보드 관리자들보다 일부러 덜 하는 유일한 지점이다. 디스크 위의 클립보드 히스토리는 클립보드를 거쳐 간 모든 암호와 복구 코드가 담긴 파일이고, 떠다니는 시계 위젯이 그 파일의 주인이 되어서는 안 된다. 대가는 감추지 않고 적는다 — <strong>RubraBox 를 다시 켜면 히스토리는 비어 있다.</strong></p>
+<div class="nav"><a href="use-settings.html">← 이전</a><span class="sp"></span><a href="index.html">목차로</a><span class="sp"></span><a href="use-commandbox.html">다음 →</a></div>
+</div></main>
+<script type="application/json" id="doc-data">{"lang": "ko", "other": "../../en/manual/use-clipboard.html", "ver": "v1.0.4", "toc_full": "toc.html", "pdf": "https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-ko.pdf", "repo": "https://github.com/rubidus-api/rubrabox", "home": "https://rubidus-api.github.io/", "repos": "https://github.com/rubidus-api", "t_repo": "rubrabox 의 GitHub 저장소", "t_home": "rubidus-api.github.io - 공개된 모든 프로젝트", "t_repos": "github.com/rubidus-api - 모든 저장소", "links": [], "colors": true, "search_none": "찾은 것이 없다"}</script><script src="/kit/v1/doc.js" onerror="var s=document.createElement('script');s.src='../../assets/kit/v1/doc.js';document.body.appendChild(s)"></script></body></html>
