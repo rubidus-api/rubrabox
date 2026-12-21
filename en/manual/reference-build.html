@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 Building from source — RubraBox User Manual</title><link rel="alternate" hreflang="ko" href="../../ko/manual/reference-build.html"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><style>@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-italic.woff2") format("woff2");
+  font-weight:400; font-style:italic; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Serif"; src:url("../../fonts/serif-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../../fonts/sans-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../../fonts/mono-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../../fonts/mono-en-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+</style><link rel="stylesheet" href="/kit/v1/doc.css" onerror="this.onerror=null;this.href='../../assets/kit/v1/doc.css'">
+<script>(function(){try{var L=localStorage,o='rubrabox-read';if(o&&o!=='doc-read'&&L.getItem(o)!==null&&L.getItem('doc-read')===null){var v=JSON.parse(L.getItem(o)||'{}');delete v.width;L.setItem('doc-read',JSON.stringify(v));L.removeItem(o);}var s=JSON.parse(L.getItem('doc-read')||'{}');var r=document.documentElement;if(s.theme&&s.theme!=='auto')r.setAttribute('data-theme',s.theme);if(s.fg)r.style.setProperty('--fg',s.fg);if(s.bg)r.style.setProperty('--bg',s.bg);if(s.link)r.style.setProperty('--link',s.link);if(s.width==='fit')r.setAttribute('data-measure','fit');if(s.layout==='desktop'||s.layout==='mobile')r.setAttribute('data-layout',s.layout);if(s.layout==='desktop'){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1100');}}catch(e){}})();</script></head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="bar"><button class="menu-btn" id="set-open" type="button" aria-expanded="false" aria-controls="here-panel" aria-label="Menu" title="Menu">☰</button><a class="back" href="index.html" title="Back">← <span class="lbl">Back</span></a><span class="place"><strong><a href="index.html">RubraBox User Manual</a></strong><span class="cur"> › ch. 15</span></span><span class="bar-nav"><a class="nb prev" href="reference-files.html">‹ <span class="lbl">Prev</span></a><a class="nb toc" href="index.html"><span class="lbl">TOC</span></a><a class="nb next" href="reference-about.html"><span class="lbl">Next</span> ›</a></span></div><div id="here-panel" class="here-panel" hidden><div class="here-head"><strong>In this chapter</strong></div><div class="here-body"><a class="lv3" href="#toolchain"><span class="tf-no">15.1</span>Toolchain</a><a class="lv3" href="#with-make"><span class="tf-no">15.2</span>With make</a><a class="lv3" href="#with-buildbat"><span class="tf-no">15.3</span>With build.bat</a><a class="lv3" href="#what-the-build-does"><span class="tf-no">15.4</span>What the build does</a><a class="lv3" href="#the-release-recipe"><span class="tf-no">15.5</span>The release recipe</a><a class="lv3" href="#project-layout"><span class="tf-no">15.6</span>Project layout</a><a class="lv3" href="#tests-and-verification"><span class="tf-no">15.7</span>Tests and verification</a></div></div>
+<main id="content"><div class="wrap">
+<h2>15 Building from source</h2><p>RubraBox builds with <strong>MinGW-w64 GCC</strong> and nothing else: no libraries, and no build system beyond <code>make</code> or the batch script. The build is kept warning-clean under a strict warning set.</p><h3 id="toolchain">15.1 Toolchain<a class="plink" href="#toolchain" aria-label="Link to this section" title="Link to this section">#</a></h3><p>On Windows, install <a href="https://www.msys2.org/">MSYS2</a>, then:</p><pre><code data-lang="sh"><strong>pacman</strong><strong><span class="tok-x"> -</span></strong><strong>S</strong><strong> mingw-w64-x86_64-gcc make</strong></code></pre><p>Add <code>C:\msys64\mingw64\bin</code> to your <code>PATH</code> so <code>gcc</code> and <code>windres</code> are visible.</p><p>On Linux or macOS you need a mingw-w64 cross toolchain (<code>x86_64-w64-mingw32-gcc</code> and <code>x86_64-w64-mingw32-windres</code>) and GNU <code>make</code>.</p><h3 id="with-make">15.2 With make<a class="plink" href="#with-make" aria-label="Link to this section" title="Link to this section">#</a></h3><pre><code data-lang="sh"><strong>make                      </strong><em><span class="tok-c">#</span></em><em><span class="tok-c"> release build -> rubrabox.exe</span></em>
+<strong>make</strong><strong> debug                </strong><em><span class="tok-c">#</span></em><em><span class="tok-c"> unoptimised build with symbols</span></em>
+<strong>make</strong><strong> clean</strong></code></pre><figure class="tbl"><div class="tblwrap"><table><tr><th>Variable</th><th>Effect</th></tr><tr><td><code>CROSS=x86_​64-​w64-​mingw32-</code></td><td>Build with a cross toolchain from Linux or macOS</td></tr><tr><td><code>OUT=build</code></td><td>Write the executable and objects to another folder</td></tr></table></div></figure><p>For example, a cross build into <code>build/</code>:</p><pre><code data-lang="sh"><strong>make</strong><strong> CROSS=x86_64-w64-mingw32- OUT=build release</strong></code></pre><h3 id="with-buildbat">15.3 With build.bat<a class="plink" href="#with-buildbat" aria-label="Link to this section" title="Link to this section">#</a></h3><p><code>build.bat</code> offers the same builds through a menu on Windows:</p><pre><code data-lang="bat">build.bat            <strong><span class="tok-k">REM</span></strong><em><span class="tok-c"> interactive menu</span></em>
+build.bat release    <strong><span class="tok-k">REM</span></strong><em><span class="tok-c"> non-interactive, exits with the build result</span></em>
+build.bat <strong><span class="tok-k">debug</span></strong></code></pre><h3 id="what-the-build-does">15.4 What the build does<a class="plink" href="#what-the-build-does" aria-label="Link to this section" title="Link to this section">#</a></h3><ul><li>The release build is <code>-O3 -flto</code>, stripped and linked statically, so <code>rubrabox.exe</code> needs no runtime DLLs.</li><li><code>scripts/gen_about.py</code> (or <code>scripts/gen_about.ps1</code> on Windows) turns <code>src/help.md</code> into <code>src/rbx_about_text.h</code>, the text of the help window that <code>F1</code> opens. The two generators follow the same rules and give the same bytes. Never edit the header by hand: edit <code>src/help.md</code> and rebuild.</li><li>The version comes from <code>VER.txt</code>; the build stamp shown in the help window is the date and time of the build.</li></ul><h3 id="the-release-recipe">15.5 The release recipe<a class="plink" href="#the-release-recipe" aria-label="Link to this section" title="Link to this section">#</a></h3><pre><code data-lang="sh"><strong>sh</strong><strong> scripts/release.sh dist</strong></code></pre><p>That one command is the release build: a warning-clean build with every test compiled, then packaging. Packaging stages the executable as <code>dist/rubrabox.exe</code>, writes its version, date and size into the download lines of both READMEs (<code>scripts/update-readme-download.sh</code>), prints its SHA-256 for the release notes, and runs <code>scripts/verify-release.sh</code>, which fails if the executable is missing, empty, or carries a version other than the one being released.</p><p>The release artifact is the built executable itself, the same bytes the compiler produced. <code>RBX_RELEASE_ZIP=1</code> also puts a zip of the same executable beside it, for a browser that objects to a bare unsigned <code>.exe</code>.</p><p>After publishing, <code>sh scripts/update-readme-download.sh --latest</code> reads the published release instead of the working tree; the same numbers mean the page and the download agree.</p><h3 id="project-layout">15.6 Project layout<a class="plink" href="#project-layout" aria-label="Link to this section" title="Link to this section">#</a></h3><pre><code data-lang>rubrabox/
+├── Makefile              build for POSIX hosts and MSYS2
+├── build.bat             interactive Windows build menu
+├── README.md             the front page (English); README.ko.md in Korean
+├── CHANGELOG.md          release history
+├── src/                  all source and resources
+│   ├── rubrabox.c       entry point, message loop, single-instance IPC
+│   ├── help.md           the F1 help, converted into rbx_about_text.h
+│   ├── rbx_calc.*         pure math: layout, placement, clock formatting
+│   ├── rbx_timefmt.*      the floater's clock and date formats
+│   ├── rbx_command.*      the command box language
+│   ├── rbx_audio.c        volume and device selection
+│   ├── rbx_display.c      monitors, DPI, the brightness ladder
+│   ├── rbx_sysinfo.c      CPU, memory, battery, GPU temperature
+│   └── widgets/          one file per window
+└── scripts/              build and release helpers</code></pre><p><code>rbx_calc.c</code> and <code>rbx_timefmt.c</code> depend on neither Win32 nor the C runtime, so the logic that is easy to get wrong (grid snapping, where a window moves to, how the clock reads, what a typed format may do) can be tested on any host.</p><h3 id="tests-and-verification">15.7 Tests and verification<a class="plink" href="#tests-and-verification" aria-label="Link to this section" title="Link to this section">#</a></h3><p>The build is warning-clean under the full warning set, and that is the gate for every change. The unit tests and the runtime checks are kept in the author's private workspace: each release passes the unit tests and an automated run of its behaviour on a Windows 11 virtual machine before it is published. In a checkout of this repository <code>make test</code> has nothing to run.</p>
+<div class="nav"><a href="reference-files.html">← Prev</a><span class="sp"></span><a href="index.html">Contents</a><span class="sp"></span><a href="reference-about.html">Next →</a></div>
+</div></main>
+<script type="application/json" id="doc-data">{"lang": "en", "other": "../../ko/manual/reference-build.html", "ver": "v1.0.5", "toc_full": "toc.html", "pdf": "https://github.com/rubidus-api/rubrabox/releases/download/v1.0.5/rubrabox-manual-1.0.5-en.pdf", "repo": "https://github.com/rubidus-api/rubrabox", "home": "https://rubidus-api.github.io/", "repos": "https://github.com/rubidus-api", "t_repo": "rubrabox on GitHub", "t_home": "rubidus-api.github.io - every published project", "t_repos": "github.com/rubidus-api - every repository", "links": [], "colors": true, "search_none": "Nothing found"}</script><script src="/kit/v1/doc.js" onerror="var s=document.createElement('script');s.src='../../assets/kit/v1/doc.js';document.body.appendChild(s)"></script></body></html>
