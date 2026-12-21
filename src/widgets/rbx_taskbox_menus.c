@@ -90,17 +90,13 @@ static int menu_add_value_row(RbxMenuRow *rows, int max_rows, int count, const W
     return count + 1;
 }
 
-/* One display's rows: its preview window, its scaling ladder and its backlight,
+/* One display's rows: its scaling ladder and its backlight,
  * each under that display's own name. */
 static int menu_add_display_rows(RbxMenuRow *rows, int max_rows, int count, int monitor_index)
 {
     const WCHAR *display = rbx_g_monitors[monitor_index].label[0] ? rbx_g_monitors[monitor_index].label
                                                                  : rbx_g_monitors[monitor_index].name;
     WCHAR label[RBX_MENU_ROW_MAX];
-
-    rbx_wsprintf(label, RBX_ARRAYSIZE(label), L"%ls > Preview Window", display);
-    count = menu_add_row(rows, max_rows, count, label, (UINT)(RBX_IDM_MONITOR_BASE + (UINT)monitor_index), TRUE,
-                         rbx_g_monitors[monitor_index].active);
 
     RbxDisplayScale scale;
     if (rbx_query_display_scale(rbx_g_monitors[monitor_index].hMonitor, &scale) && scale.valid) {

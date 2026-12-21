@@ -1067,22 +1067,11 @@ void update_monitor_enum()
     EnumDisplayMonitors(NULL, NULL, MonitorEnumProc, 0);
 
     for (int i = 0; i < rbx_g_monitor_count; ++i) {
-        rbx_g_monitors[i].active = FALSE;
-        rbx_g_monitors[i].hwnd = NULL;
         for (int j = 0; j < saved_count; ++j) {
             if (wcscmp(rbx_g_monitors[i].name, saved_monitors[j].name) == 0) {
-                rbx_g_monitors[i].active = saved_monitors[j].active;
-                rbx_g_monitors[i].hwnd = saved_monitors[j].hwnd;
                 rbx_g_monitors[i].brightness = saved_monitors[j].brightness;
-                saved_monitors[j].hwnd = NULL;
                 break;
             }
-        }
-    }
-
-    for (int j = 0; j < saved_count; ++j) {
-        if (saved_monitors[j].hwnd && IsWindow(saved_monitors[j].hwnd)) {
-            SendMessageW(saved_monitors[j].hwnd, WM_CLOSE, 0, 0);
         }
     }
 }

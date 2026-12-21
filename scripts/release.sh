@@ -4,8 +4,7 @@
 # Usage: sh scripts/release.sh [dist-dir]
 #
 # There is exactly one way to produce what a release publishes, and it ends with
-# the built executables sitting in dist/ as dist/rubrabox.exe and, beside it, the
-# Monitor Monitoring Tool as dist/monmon-<version>.exe (R1.26) - plain, the same
+# the built executable sitting in dist/ as dist/rubrabox.exe - plain, the same
 # bytes the compiler produced, nothing wrapped around it. A release build that
 # left dist/ empty would still look finished, so this script is the step, and it
 # fails rather than finishing without the exe.
@@ -47,4 +46,4 @@ sh scripts/verify-release.sh "$DIST"
 echo
 echo "release: $VERSION is ready in $DIST/"
 ls -l "$DIST"
-echo "release: upload $DIST/rubrabox.exe and $DIST/monmon-${VERSION#v}.exe with the checksums above"
+echo "release: upload $DIST/rubrabox.exe with the checksum above"

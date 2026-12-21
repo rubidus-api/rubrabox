@@ -50,8 +50,6 @@ static BOOL register_app_window_classes(HINSTANCE instance, HICON icon_large, HI
         {RBX_CLASS_FLOATER_WIDGET, floater_proc, rbx_g_main_bg_brush, L"Failed to register floater class.", 0, NULL},
         {RBX_CLASS_ABOUT, about_proc, rbx_g_main_bg_brush, L"Failed to register about class.", 0, NULL},
         {RBX_CLASS_TASKBOX, window_proc, rbx_g_main_bg_brush, L"Failed to register taskbox class.", 0, NULL},
-        {RBX_CLASS_MONITOR, monitor_wnd_proc, (HBRUSH)GetStockObject(BLACK_BRUSH),
-         L"Failed to register monitor class.", 0, NULL},
         {RBX_CLASS_COMMANDBOX, commandbox_proc, rbx_g_main_bg_brush, L"Failed to register commandbox class.", 0, NULL},
         {RBX_CLASS_TOOLBAR, toolbar_proc, NULL, L"Failed to register toolbar class.", CS_HREDRAW | CS_VREDRAW,
          IDC_HAND},
@@ -75,7 +73,7 @@ static BOOL register_app_window_classes(HINSTANCE instance, HICON icon_large, HI
 static void unregister_app_window_classes(HINSTANCE instance)
 {
     const WCHAR *classes[] = {
-        RBX_CLASS_FLOATER_WIDGET, RBX_CLASS_ABOUT,     RBX_CLASS_TASKBOX,   RBX_CLASS_MONITOR, RBX_CLASS_COMMANDBOX,
+        RBX_CLASS_FLOATER_WIDGET, RBX_CLASS_ABOUT,     RBX_CLASS_TASKBOX,   RBX_CLASS_COMMANDBOX,
         RBX_CLASS_TOOLBAR,        RBX_CLASS_NOTE_LIST, RBX_CLASS_NOTE_EDIT, RBX_CLASS_CLIP,
         RBX_CLASS_TABBOX,        RBX_CLASS_AVBOX,     RBX_CLASS_SETTINGS,
     };

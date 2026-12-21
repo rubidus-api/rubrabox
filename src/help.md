@@ -113,8 +113,7 @@ list (on a number row they turn the value), `Esc` steps out.
 
 - **Output & Volume**: the master volume, Mute Output, and the output devices.
 - **Screen Topology**: the four `Win + P` arrangements.
-- **A display**: Preview Window (a live thumbnail you can click through),
-  Brightness, Scale and Resolution.
+- **A display**: Brightness, Scale and Resolution.
 
 `Esc`, `Ctrl + W` or a click outside closes it.
 
@@ -142,7 +141,7 @@ list (on a number row they turn the value), `Esc` steps out.
 | `resize 1 1` | `r 1 1` | Resize window 1 to preset 1 (`show resize` lists them). |
 | `find windows word` | `f w word` | Windows whose title holds `word`. |
 | `show tabs`, `go tab 4` | `s t`, `g t 4` | Every tab, and switch to one. |
-| `show monitor 1` | `s m 1` | Display 1's preview, on and off. |
+| `show monitor` | `s m` | Every display, numbered, with its size and place. |
 | `note`, `note new`, `note 3` | `n`, `n n`, `n 3` | The note list, a new note, note 3. |
 | `find note word` | `f n word` | Notes that hold `word`. |
 | `clipboard 3` | `b 3` | Make clip 3 the current one. |

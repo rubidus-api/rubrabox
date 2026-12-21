@@ -1302,18 +1302,6 @@ static LRESULT floater_controller_on_keydown(HWND hwnd, UINT msg, WPARAM w_param
     return DefWindowProcW(hwnd, msg, w_param, l_param);
 }
 
-static BOOL floater_dispatch_monitor_command(UINT cmd)
-{
-    if (cmd < RBX_IDM_MONITOR_BASE || cmd >= RBX_IDM_MONITOR_BASE + RBX_MAX_MONITORS)
-        return FALSE;
-
-    int idx = (int)(cmd - RBX_IDM_MONITOR_BASE);
-    if (idx >= 0 && idx < rbx_g_monitor_count) {
-        toggle_monitor_window(idx);
-    }
-    return TRUE;
-}
-
 /* The per-display command blocks carry both halves of the choice: which monitor
  * the submenu belonged to, and which step in it the user picked. */
 static BOOL floater_split_display_command(UINT cmd, UINT base, UINT step_count, int *out_monitor, int *out_step)
@@ -1378,8 +1366,8 @@ static BOOL floater_dispatch_topology_command(UINT cmd)
     }
 
     /* The displays have moved under everything: the enumeration this program
-     * keeps, the monitor previews and the floater's own position all answer to
-     * a layout that has just changed. WM_DISPLAYCHANGE does the rest. */
+     * keeps and the floater's own position answer to a layout that has just
+     * changed. WM_DISPLAYCHANGE does the rest. */
     WCHAR message[128];
     rbx_wsprintf(message, RBX_ARRAYSIZE(message), L"Screens: %ls", rbx_display_topology_label(which));
     append_message(message);
@@ -1484,7 +1472,7 @@ static LRESULT floater_controller_on_command(HWND hwnd, WPARAM w_param, LPARAM l
 {
     UINT cmd = LOWORD(w_param);
 
-    BOOL handled = floater_dispatch_monitor_command(cmd) || floater_dispatch_scale_command(cmd) ||
+    BOOL handled = floater_dispatch_scale_command(cmd) ||
                    floater_dispatch_brightness_command(cmd) || floater_dispatch_topology_command(cmd) ||
                    floater_dispatch_resolution_command(cmd) ||
                    floater_dispatch_audio_device_command(cmd) ||
@@ -1848,9 +1836,6 @@ LRESULT CALLBACK floater_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_para
                     }
                 }
             }
-            /* Monitor previews are not invalidated here: each one runs its own
-             * refresh timer, and a second invalidation from this tick only
-             * doubled a repaint that already happens. */
         } else if (w_param == RBX_TIMER_FLOATER_BLINK) {
             if (!rbx_clock_blink()) {
                 floater_apply_blink_timer(hwnd); /* switched off since: stop */

@@ -8,10 +8,6 @@
 # build produced, plain. That is what the release publishes and what a reader
 # downloads and runs.
 #
-# Beside it goes the Monitor Monitoring Tool (R1.26) as dist/monmon-<version>.exe,
-# the version without its "v" (monmon-1.0.3.exe, as the manual's assets), built
-# by the same make run with the same version.
-#
 # A zip of the same exe can be made alongside it by setting RBX_RELEASE_ZIP=1 -
 # it exists only as a second way in for a browser that objects to a bare
 # unsigned .exe. It is off by default: the exe is the download.
@@ -41,13 +37,6 @@ fi
 
 [ -f "$EXE" ] || { echo "package-release: no $EXE and no $BUILT - build it first" >&2; exit 1; }
 
-MONMON="$DIST/monmon-${VERSION#v}.exe"
-BUILT_MONMON=build-mingw/monmon.exe
-if [ -f "$BUILT_MONMON" ]; then
-    cp -f "$BUILT_MONMON" "$MONMON"
-fi
-[ -f "$MONMON" ] || { echo "package-release: no $MONMON and no $BUILT_MONMON - build it first" >&2; exit 1; }
-
 # The top of the README offers this download by version, date and size. All
 # three are about the file sitting right here, so they are written from it
 # rather than trusted to whoever last typed them. (About renders src/help.md,
@@ -55,7 +44,6 @@ fi
 sh scripts/update-readme-download.sh "$EXE"
 
 echo "package: OK $EXE"
-echo "package: OK $MONMON"
 
 ZIP="$DIST/rubrabox-$VERSION.zip"
 rm -f "$ZIP"
@@ -89,7 +77,6 @@ sh scripts/verify-release.sh "$DIST"
 echo
 echo "--- checksums for the release notes ---"
 printf 'rubrabox.exe            SHA-256  %s\n' "$(sha256sum "$EXE" | cut -d' ' -f1)"
-printf '%-23s SHA-256  %s\n' "$(basename "$MONMON")" "$(sha256sum "$MONMON" | cut -d' ' -f1)"
 if [ -f "$ZIP" ]; then
     printf 'rubrabox-%s.zip  SHA-256  %s\n' "$VERSION" "$(sha256sum "$ZIP" | cut -d' ' -f1)"
 fi

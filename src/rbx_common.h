@@ -242,7 +242,6 @@ int rbx_toolbar_grid_buttons(void);
 /* Every display owns a block in the two ranges below: monitor i takes
  * BASE + i * (step count) .. + (step count - 1), so one command id carries both
  * the display and the value the user picked. */
-#define RBX_IDM_MONITOR_BASE 6000     /* preview toggle, one id per display */
 #define RBX_IDM_SCALE_BASE 6100       /* 10 displays x 6 percentages -> 6100..6159 */
 #define RBX_IDM_BRIGHTNESS_BASE 6200  /* 10 displays x 5 percentages -> 6200..6249 */
 #define RBX_IDM_OPTION_BASE 6300      /* one id per row of the rbx_options table */
@@ -261,7 +260,6 @@ int rbx_toolbar_grid_buttons(void);
 
 #define RBX_TIMER_FLOATER_CLOCK 1
 #define RBX_TIMER_TASKBOX_REFRESH 1
-#define RBX_TIMER_MONITOR_REFRESH 2
 #define RBX_TIMER_HIGHLIGHT 1001
 #define RBX_TIMER_HOVER_CHECK 1002
 #define RBX_TIMER_FLOATER_BLINK 1004
@@ -451,11 +449,8 @@ typedef struct {
 typedef struct {
     HMONITOR hMonitor;
     RECT rcMonitor;
-    WCHAR name[64];    /* GDI device name; also the key saved geometry hangs on */
+    WCHAR name[64];    /* GDI device name */
     WCHAR label[160];  /* display number, EDID monitor name, and connection port */
-    HWND hwnd;
-    BOOL active;
-    int preview_tick;       /* refresh-timer tick counter; see monitor WM_TIMER */
     int brightness;         /* cached percentage, -1 while unknown */
     /* Which of the brightness paths this display answers to, and the scale it
      * answers on. Resolved on first use and reset when the list is rebuilt;
@@ -526,7 +521,6 @@ LRESULT CALLBACK edit_subclass_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM 
                                     DWORD_PTR dw_ref_data);
 LRESULT CALLBACK about_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param);
 LRESULT CALLBACK window_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param);
-LRESULT CALLBACK monitor_wnd_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param);
 LRESULT CALLBACK floater_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param);
 LRESULT CALLBACK commandbox_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param);
 LRESULT CALLBACK note_list_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param);
@@ -553,7 +547,6 @@ void rbx_notes_flush(BOOL force);
 void rbx_notes_shutdown(void);
 void load_commandbox_font(void);
 void ensure_window_visible(HWND hwnd, const WCHAR *section);
-void toggle_monitor_window(int idx);
 LRESULT handle_copydata_command_line(const COPYDATASTRUCT *cds);
 void show_about_window(void);
 
@@ -563,7 +556,6 @@ static const WCHAR RBX_CLASS_FLOATER_WIDGET[] = L"rubrabox_floater_class";
 static const WCHAR RBX_CLASS_ABOUT[] = L"rubrabox_about_class";
 static const WCHAR RBX_CLASS_TASKBOX[] = L"rubrabox_taskbox_class";
 static const WCHAR RBX_CLASS_TOOLBAR[] = L"rubrabox_toolbar_class";
-static const WCHAR RBX_CLASS_MONITOR[] = L"rubrabox_monitor_class";
 static const WCHAR RBX_CLASS_COMMANDBOX[] = L"rubrabox_commandbox_class";
 static const WCHAR RBX_CLASS_NOTE_LIST[] = L"rubrabox_notelist_class";
 static const WCHAR RBX_CLASS_NOTE_EDIT[] = L"rubrabox_noteedit_class";

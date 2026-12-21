@@ -61,9 +61,8 @@ void update_size(int delta)
  *
  * Split out of update_edit_font_size because the size is not the only thing
  * that can change: choosing a different family has to do all of the same work,
- * and a second copy of "and also tell the tooltip, and the About window, and
- * every monitor preview" is a list that would be missing an entry within a
- * release or two. */
+ * and a second copy of "and also tell the tooltip, and the About window" is a
+ * list that would be missing an entry within a release or two. */
 void rbx_apply_ui_font(void)
 {
     release_font_handle(&rbx_g_main_font, TRUE);

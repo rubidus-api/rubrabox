@@ -13,7 +13,6 @@
 #include "rbx_tabs.h"
 #include "widgets/rbx_note.h"
 #include "widgets/rbx_clip.h"
-#include "widgets/rbx_monitor.h"
 #include "widgets/rbx_settings.h"
 #include "rbx_values.h"
 #include "rbx_clock.h"
@@ -583,7 +582,6 @@ static const WCHAR *const cmd_help_show[] = {
     L"  s f                 the folders behind the Dir button",
     L"  s n                 every note, numbered for the 'note' command",
     L"  s m                 every display, numbered, with its size and place",
-    L"  s m 1               turn display 1's preview window on - again to close",
     L"  s s                 every temperature sensor, numbered",
     L"  s s 2               just sensor 2, with its unit",
     L"  s t                 every tab of every tabbed window, numbered",
@@ -1085,10 +1083,7 @@ static void cmd_show_sensors(int argc, WCHAR *argv[])
     }
 }
 
-/* The displays, and the preview window each one can have. With a number this
- * toggles that preview rather than printing anything, which is the same switch
- * the display's own submenu in the O menu holds - saying it twice in two places
- * would be two things to keep in step. */
+/* The displays, numbered with the same rule `move` uses. */
 static void cmd_show_monitors(int argc, WCHAR *argv[])
 {
     if (rbx_g_monitor_count <= 0) {
@@ -1108,11 +1103,11 @@ static void cmd_show_monitors(int argc, WCHAR *argv[])
             return;
         }
 
-        toggle_monitor_window(index);
-
         WCHAR described[RBX_MAX_STR];
         rbx_describe_monitor(rbx_g_monitors[index].name, described, RBX_ARRAYSIZE(described));
-        cmd_printf(L"display %d preview %ls: %ls", wanted, rbx_g_monitors[index].active ? L"on" : L"off", described);
+        const RECT *rc = &rbx_g_monitors[index].rcMonitor;
+        cmd_printf(L"%3d  %4dx%-4d at %5d,%-5d  %ls", wanted, rc->right - rc->left, rc->bottom - rc->top, rc->left,
+                   rc->top, described);
         return;
     }
 
@@ -1120,11 +1115,9 @@ static void cmd_show_monitors(int argc, WCHAR *argv[])
         WCHAR described[RBX_MAX_STR];
         rbx_describe_monitor(rbx_g_monitors[i].name, described, RBX_ARRAYSIZE(described));
         const RECT *rc = &rbx_g_monitors[i].rcMonitor;
-        cmd_printf(L"%3d  %-8ls %4dx%-4d at %5d,%-5d  %ls", cmd_monitor_number_of(i),
-                   rbx_g_monitors[i].active ? L"preview" : L"", rc->right - rc->left, rc->bottom - rc->top, rc->left,
-                   rc->top, described);
+        cmd_printf(L"%3d  %4dx%-4d at %5d,%-5d  %ls", cmd_monitor_number_of(i), rc->right - rc->left,
+                   rc->bottom - rc->top, rc->left, rc->top, described);
     }
-    commandbox_print(L"     's m <n>' turns that display's preview window on, or off again");
 }
 
 /* Every number that can be written, what it is now, and what it may be. */

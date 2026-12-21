@@ -5,7 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 Releases before v1.0.0 carried the name HGFloater (`hgfloater.exe`); their notes below are left as written.
 
-## [Unreleased]
+## [v1.0.5] - 2026-12-21
+
+### Added
+- Both READMEs show the project icon beside their top heading.
+- Updated the manual PDF cover and web documentation layout with the project SVG icon, and refreshed `settings.png`.
+
+### Removed
+- The **Monitor Monitoring Tool** (`monmon`) and the in-app monitor preview window (**Preview Window**,
+  `show monitor N` toggle) were split out into the standalone project
+  [MonPeek](https://github.com/rubidus-api/monpeek). `show monitor` (`s m`) now lists displays without a preview
+  toggle.
 
 ## [v1.0.4] - 2026-12-18
 

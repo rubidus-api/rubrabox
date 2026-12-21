@@ -639,8 +639,7 @@ BOOL rbx_step_alpha_value(BYTE *alpha, int delta)
 /* Shared WM_CTLCOLOR* handling for the scheme-colored edit controls. */
 /* Our own windows that are documents rather than widgets: a page you read or
  * type in, as opposed to a control you press. They take the document colours,
- * and they keep their own keys - Ctrl+X is Cut there, not a command of ours.
- * The monitor previews are widgets despite being separate windows. */
+ * and they keep their own keys - Ctrl+X is Cut there, not a command of ours. */
 BOOL rbx_is_document_window(HWND hwnd)
 {
     if (!hwnd || !IsWindow(hwnd))

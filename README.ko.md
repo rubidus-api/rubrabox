@@ -1,17 +1,17 @@
-**한국어** | [English](README.md) — **RubraBox v1.0.4** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/rubrabox-manual-1.0.4-ko-html.zip) · [MonMon(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.4/monmon-1.0.4.exe)
+**한국어** | [English](README.md) — **RubraBox v1.0.5** — [Pages](https://rubidus-api.github.io/rubrabox/) — [EXE(x64)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.5/rubrabox.exe) · [PDF(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.5/rubrabox-manual-1.0.5-en.pdf) · [PDF(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.5/rubrabox-manual-1.0.5-ko.pdf) · [HTML(en)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.5/rubrabox-manual-1.0.5-en-html.zip) · [HTML(ko)](https://github.com/rubidus-api/rubrabox/releases/download/v1.0.5/rubrabox-manual-1.0.5-ko-html.zip)
 
 # RubraBox
 
-**윈도우 11**용으로, 떠 있는 시계를 누르면 작업 전환기 · 실행기 · 제어판이 펼쳐지는 프로그램입니다.
-순수 C 와 Win32 API 로 작성한 약 770 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
+<img src="docs/assets/icon.svg" alt="RubraBox icon" width="128" height="128" align="right"> **윈도우 11**용으로, 떠 있는 시계를 누르면 작업 전환기 · 실행기 · 제어판이 펼쳐지는 프로그램입니다.
+순수 C 와 Win32 API 로 작성한 약 760 KB짜리 실행 파일 하나이고, 설치 과정도 런타임도 없습니다.
 
-**v1.0.4** — 빌드 2026-12-18
+**v1.0.5** — 빌드 2026-12-21
 
 [홈페이지](https://rubidus-api.github.io/rubrabox/ko/) · [사용 설명서](https://rubidus-api.github.io/rubrabox/ko/manual/) · [User manual](https://rubidus-api.github.io/rubrabox/en/manual/)
 
 <img src="https://rubidus-api.github.io/rubrabox/screenshots/taskbox.png" alt="태스크박스: 실행 중인 창과 단축 아이콘이 아이콘으로 놓이고, 버튼 열 개가 오른쪽 아래 구석에서 끝나며, 맨 위에 상태 표시줄이 있다" width="480">
 
-## 왜 RubraBox인가
+## 배경
 
 윈도우 기본 작업 표시줄은 창, 프로그램, 볼륨, 밝기, 설정을 서로 다른 곳에 두고, 저마다 몇 번씩
 눌러 들어가야 합니다. RubraBox 는 이것들을 어느 모니터에나, 작업 표시줄 위에도 둘 수 있는 작은
@@ -25,18 +25,11 @@
 
 ## 내려받기와 설치
 
-**[rubrabox.exe 내려받기 — v1.0.4, 770 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
+**[rubrabox.exe 내려받기 — v1.0.5, 760 KB](https://github.com/rubidus-api/rubrabox/releases/latest/download/rubrabox.exe)** · [모든 릴리스](https://github.com/rubidus-api/rubrabox/releases)
 
 윈도우 11 이상, 64비트에서 돕니다. 설치 과정이 없으니 `rubrabox.exe` 를 아무 곳에나 두고 실행하면
 됩니다. 서명이 없는 파일이라 릴리스마다 SHA-256 을 적어 둡니다. PowerShell 에서
 `Get-FileHash .\rubrabox.exe -Algorithm SHA256` 으로 확인할 수 있습니다.
-
-릴리스마다 **모니터 모니터링 도구**(Monitor Monitoring Tool), `monmon-<버전>.exe`(약 80 KB)도
-함께 올립니다. 태스크박스의 모니터 미리보기를 따로 떼어 낸 프로그램으로, 보통 창으로 뜹니다.
-창은 크기를 바꿔도 모니터 비율을 지킵니다. 제목줄을 오른쪽 클릭하면 보여 줄 모니터를 고르거나,
-항상 위에 두거나, 종료할 수 있습니다. 미리보기를 클릭하면 다른
-모니터의 그 자리로 포인터가 옮겨 가 클릭하고, 창이 있는 모니터 자신을 보여 줄 때는 아무 일도
-하지 않습니다.
 
 ## 빠르게 써 보기
 
@@ -96,7 +89,8 @@ build.bat release                                    # MSYS2 를 설치한 윈�
 툴체인 준비와 릴리스 절차는 [설명서](https://rubidus-api.github.io/rubrabox/ko/manual/reference-build.html)에
 있습니다.
 
-## 라이선스
+## 저작권과 라이선스
 
+Copyright (c) 2026 rubidus <rubidus [at] gmail.com>.
 MIT 입니다. [LICENSE](LICENSE)를 보세요. RubraBox 는 v0.18.4 까지 HGFloater 라는
 이름이었습니다. rubidus-api 가 AI 의 도움을 받아 만듭니다.

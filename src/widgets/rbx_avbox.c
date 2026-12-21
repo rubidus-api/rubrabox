@@ -1,6 +1,5 @@
 #include "rbx_avbox.h"
 #include "rbx_tabbox.h"
-#include "rbx_monitor.h"
 #include "rbx_taskbox_internal.h"
 #include "../rbx_common.h"
 #include "../rbx_globals.h"
@@ -23,7 +22,6 @@ enum {
     RBX_AV_CMD_VOL_SLIDER,
     RBX_AV_CMD_BRIGHT_SLIDER,
     RBX_AV_CMD_MUTE,
-    RBX_AV_CMD_PREVIEW,
     RBX_AV_CMD_AUDIO_DEV,
     RBX_AV_CMD_TOPOLOGY,
     RBX_AV_CMD_SCALE,
@@ -223,9 +221,6 @@ static void avbox_rebuild_detail(void)
         const WCHAR *name = rbx_g_monitors[m].label[0] ? rbx_g_monitors[m].label : rbx_g_monitors[m].name;
         rbx_wsprintf(hdr, RBX_ARRAYSIZE(hdr), L"DISPLAY %d: %ls", m + 1, name);
 
-        avbox_add_item(RBX_AV_ITEM_TOGGLE, RBX_AV_CMD_PREVIEW, m, rbx_g_monitors[m].active ? 1 : 0, TRUE,
-                       rbx_g_monitors[m].active, hdr, L"Preview Window", rbx_g_monitors[m].active ? L"ON" : L"OFF");
-
         int bright = 0;
         BOOL bright_ok = !rbx_monitor_brightness_unavailable(rbx_g_monitors[m].hMonitor) &&
                          rbx_query_monitor_brightness(rbx_g_monitors[m].hMonitor, &bright);
@@ -235,7 +230,7 @@ static void avbox_rebuild_detail(void)
         else
             StringCchCopyW(btxt, RBX_ARRAYSIZE(btxt), L"Unavailable");
         avbox_add_item(RBX_AV_ITEM_SLIDER, RBX_AV_CMD_BRIGHT_SLIDER, m, bright_ok ? bright : 0, bright_ok, bright_ok,
-                       NULL, L"Brightness", btxt);
+                       hdr, L"Brightness", btxt);
 
         RbxDisplayScale scale;
         BOOL scale_valid = rbx_query_display_scale(rbx_g_monitors[m].hMonitor, &scale) && scale.valid;
@@ -465,15 +460,6 @@ static void avbox_activate_item(int idx)
                                rbx_display_topology_label(which));
         }
         append_message(s_status);
-        break;
-    }
-    case RBX_AV_CMD_PREVIEW: {
-        int m = it->arg;
-        if (m >= 0 && m < rbx_g_monitor_count) {
-            toggle_monitor_window(m);
-            rbx_wsprintf(s_status, RBX_ARRAYSIZE(s_status), L"Preview %d: %ls", m + 1,
-                               rbx_g_monitors[m].active ? L"ON" : L"OFF");
-        }
         break;
     }
     case RBX_AV_CMD_SCALE: {

@@ -1,8 +1,7 @@
 # rubrabox build
 #
 # Native (MSYS2 MinGW64 on Windows):
-#     make               release build -> rubrabox.exe and monmon.exe
-#     make monmon        the Monitor Monitoring Tool alone -> monmon.exe
+#     make               release build -> rubrabox.exe
 #     make debug         unoptimised build with symbols
 #     make test          build and run the console tests
 #     make clean
@@ -23,9 +22,6 @@ PYTHON  ?= python3
 
 OUT ?= .
 EXE := $(OUT)/rubrabox.exe
-# The Monitor Monitoring Tool (R1.26): a program of its own, released beside
-# rubrabox.exe with the same version. It shares only the pure geometry unit.
-MONMON_EXE := $(OUT)/monmon.exe
 
 # The version is semantic and lives in VER.txt (vMAJOR.MINOR.PATCH); bump it
 # there when cutting a release. The build stamp is the moment this build was
@@ -66,7 +62,6 @@ SRC := \
 	src/rbx_config.c \
 	src/rbx_calc.c \
 	src/rbx_timefmt.c \
-	src/monmon_calc.c \
 	src/rbx_clock.c \
 	src/rbx_command.c \
 	src/rbx_values.c \
@@ -79,7 +74,6 @@ SRC := \
 	src/widgets/rbx_toolbar.c \
 	src/widgets/rbx_taskbox_menus.c \
 	src/widgets/rbx_window_list.c \
-	src/widgets/rbx_monitor.c \
 	src/widgets/rbx_commandbox.c \
 	src/widgets/rbx_note.c \
 	src/widgets/rbx_clip.c \
@@ -91,10 +85,6 @@ SRC := \
 
 RES := $(OUT)/rubrabox_res.o
 
-MONMON_SRC := src/monmon.c src/monmon_calc.c
-MONMON_RES := $(OUT)/monmon_res.o
-MONMON_LIBS := -lgdi32 -luser32
-
 # The tests live in the private sibling and test/ is a link to them, so a public
 # checkout has none and these targets do nothing there. They include the sources
 # as "src/...", from the checkout root (-I.), because a "../src" written in a
@@ -102,20 +92,17 @@ MONMON_LIBS := -lgdi32 -luser32
 TESTS := $(wildcard test/*.c)
 # Units free of Win32 also run on the build host, so their behaviour is checked
 # even when no Windows runtime (or wine) is available.
-HOST_TESTS := $(basename $(notdir $(filter test/test_calc.c test/test_relocate.c test/test_timefmt.c test/test_monmon.c,$(TESTS))))
+HOST_TESTS := $(basename $(notdir $(filter test/test_calc.c test/test_relocate.c test/test_timefmt.c,$(TESTS))))
 
-.PHONY: all release debug monmon test test-compile test-host about clean help
+.PHONY: all release debug test test-compile test-host about clean help
 
 all: release
 
 release: MODE_FLAGS := $(RELEASE_FLAGS)
-release: $(EXE) $(MONMON_EXE)
+release: $(EXE)
 
 debug: MODE_FLAGS := $(DEBUG_FLAGS)
-debug: $(EXE) $(MONMON_EXE)
-
-monmon: MODE_FLAGS := $(RELEASE_FLAGS)
-monmon: $(MONMON_EXE)
+debug: $(EXE)
 
 # The About dialog renders src/help.md, so the generated header is refreshed on
 # every build rather than edited by hand.
@@ -135,16 +122,6 @@ $(EXE): about $(SRC) $(RES) | $(OUT)
 		-DRBX_VERSION_W=L\"$(VERSION_STRING)\" \
 		'-DRBX_BUILD_STAMP_W=L"$(BUILD_STAMP)"' $(LIBS)
 	@echo "build: OK ($@ $(VERSION_STRING), built $(BUILD_STAMP))"
-
-RC_VER_FLAGS = -DRBX_RC_VER_MAJOR=$(VER_MAJOR) -DRBX_RC_VER_MINOR=$(VER_MINOR) -DRBX_RC_VER_PATCH=$(VER_PATCH) \
-	-DRBX_RC_VER_MINOR_STR=$(VER_MINOR) -DRBX_RC_VER_PATCH_STR=$(VER_PATCH)
-
-$(MONMON_RES): src/monmon.rc src/monmon.manifest src/rubrabox.ico VER.txt | $(OUT)
-	$(WINDRES) src/monmon.rc -O coff -o $@ $(RC_VER_FLAGS)
-
-$(MONMON_EXE): $(MONMON_SRC) src/monmon_calc.h $(MONMON_RES) | $(OUT)
-	$(CC) -o $@ $(MONMON_SRC) $(MONMON_RES) $(WARNING_FLAGS) $(MODE_FLAGS) $(WIN_FLAGS) $(MONMON_LIBS)
-	@echo "build: OK ($@ $(VERSION_STRING))"
 
 $(OUT):
 	@mkdir -p $(OUT)
@@ -169,7 +146,7 @@ test-host: | $(OUT)
 	done
 
 clean:
-	rm -f $(EXE) $(RES) $(MONMON_RES) $(OUT)/*.exe $(OUT)/*_host
+	rm -f $(EXE) $(RES) $(OUT)/*.exe $(OUT)/*_host
 
 help:
 	@echo "make [release|debug|test|clean]   CROSS=x86_64-w64-mingw32-   OUT=build"

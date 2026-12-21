@@ -326,8 +326,7 @@ static BOOL CALLBACK scheme_notify_window_proc(HWND hwnd, LPARAM l_param)
     }
     WCHAR cls[64];
     if (GetClassNameW(hwnd, cls, (int)RBX_ARRAYSIZE(cls)) > 0) {
-        if (lstrcmpiW(cls, RBX_CLASS_TABBOX) == 0 || lstrcmpiW(cls, RBX_CLASS_AVBOX) == 0 ||
-            lstrcmpiW(cls, RBX_CLASS_MONITOR) == 0) {
+        if (lstrcmpiW(cls, RBX_CLASS_TABBOX) == 0 || lstrcmpiW(cls, RBX_CLASS_AVBOX) == 0) {
             apply_dwm_attributes(hwnd);
             RedrawWindow(hwnd, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
         }
@@ -728,45 +727,4 @@ void rbx_config_reset_all(HWND hwnd)
     }
 
     update_monitor_enum();
-    int mx = SC(300), my = SC(300);
-    for (int i = 0; i < rbx_g_monitor_count; i++) {
-        if (rbx_g_monitors[i].active && rbx_g_monitors[i].hwnd) {
-            int m_w = SC(640);
-            int mmw = rbx_g_monitors[i].rcMonitor.right - rbx_g_monitors[i].rcMonitor.left;
-            int mmh = rbx_g_monitors[i].rcMonitor.bottom - rbx_g_monitors[i].rcMonitor.top;
-            int m_h = (mmw > 0) ? (m_w * mmh / mmw) : SC(480);
-            /* That is the preview; the caption and borders go round it. */
-            RECT frame = {0, 0, m_w, m_h};
-            if (AdjustWindowRectEx(&frame, (DWORD)GetWindowLongPtrW(rbx_g_monitors[i].hwnd, GWL_STYLE), FALSE,
-                                   (DWORD)GetWindowLongPtrW(rbx_g_monitors[i].hwnd, GWL_EXSTYLE))) {
-                m_w = frame.right - frame.left;
-                m_h = frame.bottom - frame.top;
-            }
-            if (IsZoomed(rbx_g_monitors[i].hwnd) || IsIconic(rbx_g_monitors[i].hwnd))
-                ShowWindow(rbx_g_monitors[i].hwnd, SW_RESTORE);
-
-            SetWindowPos(rbx_g_monitors[i].hwnd, NULL, mx, my, m_w, m_h, SWP_NOZORDER | SWP_NOACTIVATE);
-
-            WCHAR key_x[64], key_y[64], key_w[64], key_h[64], key_name[64];
-            StringCchPrintfW(key_x, 64, L"monitor%d_x", i + 1);
-            StringCchPrintfW(key_y, 64, L"monitor%d_y", i + 1);
-            StringCchPrintfW(key_w, 64, L"monitor%d_w", i + 1);
-            StringCchPrintfW(key_h, 64, L"monitor%d_h", i + 1);
-            StringCchPrintfW(key_name, 64, L"monitor%d_name", i + 1);
-            WritePrivateProfileStringW(L"monitor", key_name, rbx_g_monitors[i].name, rbx_g_config_path);
-
-            WCHAR buf[32];
-            rbx_wsprintf(buf, 32, L"%d", mx);
-            WritePrivateProfileStringW(L"monitor", key_x, buf, rbx_g_config_path);
-            rbx_wsprintf(buf, 32, L"%d", my);
-            WritePrivateProfileStringW(L"monitor", key_y, buf, rbx_g_config_path);
-            rbx_wsprintf(buf, 32, L"%d", m_w);
-            WritePrivateProfileStringW(L"monitor", key_w, buf, rbx_g_config_path);
-            rbx_wsprintf(buf, 32, L"%d", m_h);
-            WritePrivateProfileStringW(L"monitor", key_h, buf, rbx_g_config_path);
-
-            mx += SC(50);
-            my += SC(50);
-        }
-    }
 }
